@@ -738,6 +738,13 @@ Thực hiện tại thư mục backend:
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
 
+### [2026-11-26] - Vá Lỗi Docker Build Production (`.dockerignore` & `requirements.txt`)
+- **Nguyên nhân:** `.dockerignore` trước đó chặn toàn bộ `frontend/` khiến `Dockerfile.frontend` (build context `.`) lỗi không tìm thấy `frontend/nginx.conf`; đồng thời `requirements.txt` chứa các gói ML/CUDA dư thừa (`torch==2.10.0`, `transformers`, `sentence-transformers`, `faiss-cpu`, `scikit-learn`, `scipy`...) kéo theo ~5 GB CUDA/triton trên Linux và gây lỗi hash mismatch.
+- **Khắc phục:**
+  - Cập nhật [`.dockerignore`](.dockerignore): Mở lại mã nguồn `frontend/`, chỉ loại `frontend/node_modules/`, `frontend/dist/`, `frontend/android/`, `frontend/.env*` và `mobile/`.
+  - Làm sạch [`requirements.txt`](requirements.txt): Loại bỏ 11 gói ML/GPU/MySQL không được import trong `app/` và `chatbot/`.
+  - Đẩy commit vá sạch tiếp nối trực tiếp lên nhánh `main` của `https://github.com/PhanVanTho/chatbottarot.git`.
+
 ### [2026-11-26] - Đóng Gói & Phát Hành Mã Nguồn Sạch Lên GitHub Deploy (`v5.10.5` Clean Release)
 - **Mục tiêu:** Kiểm toán Zero-Secret, làm sạch `.gitignore`, loại bỏ hoàn toàn lịch sử Git cũ từng chứa `database.db` (trước commit `38cc289`) bằng nhánh mồ côi (`--orphan`), và đẩy 1 commit sạch duy nhất lên `https://github.com/PhanVanTho/chatbottarot.git` (`main`).
 - **Hạng mục đã thực hiện:**
