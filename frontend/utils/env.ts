@@ -43,8 +43,8 @@ export const API_ROOT = getApiRoot();
 export const API_BASE_URL = `${API_ROOT}/api/v1`;
 
 /**
- * Feature Flag: VITE_COSMOS_UI=1 kích hoạt không gian Vòm Cầu 3D Tarot Cosmos mới.
- * Cho phép override nhanh qua ?cosmos=1 hoặc ?cosmos=0 trên URL khi test.
+ * Feature Flag: Kích hoạt không gian Vòm Cầu 3D Tarot Cosmos mới (mặc định BẬT trên Production).
+ * Tắt bằng VITE_COSMOS_UI=0 / false hoặc override nhanh qua ?cosmos=0 / ?cosmos=1 trên URL.
  */
 export const isCosmosUiEnabled = (): boolean => {
   if (typeof window !== 'undefined') {
@@ -57,7 +57,8 @@ export const isCosmosUiEnabled = (): boolean => {
     }
   }
   const flag = import.meta.env.VITE_COSMOS_UI?.trim().toLowerCase();
-  return flag === '1' || flag === 'true';
+  if (flag === '0' || flag === 'false') return false;
+  return true;
 };
 
 /**

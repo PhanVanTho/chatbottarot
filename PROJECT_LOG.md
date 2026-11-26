@@ -738,6 +738,12 @@ Thực hiện tại thư mục backend:
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
 
+### [2026-11-26] - Bật Mặc Định Giao Diện Vòm Cầu 3D (`CosmosReading`) Cho Bản Build Production/Docker
+- **Nguyên nhân:** `frontend/.env` (chứa `VITE_COSMOS_UI=1`) bị loại khỏi Docker context theo chuẩn bảo mật, làm `isCosmosUiEnabled()` trả về `false` và hiển thị giao diện `TarotReadingForm` cũ sau khi build Docker.
+- **Khắc phục:**
+  - Cập nhật [`frontend/utils/env.ts`](frontend/utils/env.ts): Đặt `isCosmosUiEnabled()` mặc định bật `true` trừ khi cấu hình tường minh `VITE_COSMOS_UI=0`/`false` hoặc `?cosmos=0`.
+  - Cập nhật [`Dockerfile.frontend`](Dockerfile.frontend) và [`frontend/Dockerfile`](frontend/Dockerfile): Khai báo `ARG VITE_COSMOS_UI=1` / `ENV VITE_COSMOS_UI=${VITE_COSMOS_UI}` trước bước `npm run build`.
+
 ### [2026-11-26] - Vá Lỗi Docker Build Production (`.dockerignore` & `requirements.txt`)
 - **Nguyên nhân:** `.dockerignore` trước đó chặn toàn bộ `frontend/` khiến `Dockerfile.frontend` (build context `.`) lỗi không tìm thấy `frontend/nginx.conf`; đồng thời `requirements.txt` chứa các gói ML/CUDA dư thừa (`torch==2.10.0`, `transformers`, `sentence-transformers`, `faiss-cpu`, `scikit-learn`, `scipy`...) kéo theo ~5 GB CUDA/triton trên Linux và gây lỗi hash mismatch.
 - **Khắc phục:**

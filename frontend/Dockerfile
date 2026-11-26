@@ -19,6 +19,10 @@ RUN npm ci --prefer-offline --no-audit || npm install --no-audit
 # Copy frontend source code
 COPY . .
 
+# Enable Cosmos 3D UI by default in production Docker builds
+ARG VITE_COSMOS_UI=1
+ENV VITE_COSMOS_UI=${VITE_COSMOS_UI}
+
 # Build optimized production bundle
 RUN npm run build
 
