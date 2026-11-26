@@ -738,6 +738,10 @@ Thực hiện tại thư mục backend:
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
 
+### [2026-11-26] - Sửa Lỗi Nginx Chặn Ảnh `/tarot/*` & `/api/*` (`frontend/nginx.conf`)
+- **Nguyên nhân:** Khối `location ~* \.(?:css|js|...|png|jpe?g|gif|svg|webp)$ { try_files $uri =404; }` nằm trước các khối proxy `/tarot/` và `/tarot/backgrounds/` khiến toàn bộ ảnh lá bài (`.jpg`) và ảnh nền (`.webp`) trả về `404` trên Production Docker.
+- **Khắc phục:** Đặt `location ^~ /api/`, `location ~* ^/tarot/backgrounds/.*\.webp$` và `location ~* ^/tarot/` lên **trước** regex tài nguyên tĩnh SPA trong [`frontend/nginx.conf`](frontend/nginx.conf).
+
 ### [2026-11-26] - Bổ Sung 11 Ảnh Nền Tarot Backdrops (Hoàn Thành 14/14 Swords & 3/14 Wands — 53/78 Lá)
 - **Hạng mục đã thực hiện:**
   - Tạo, nén chuẩn 16:9 WebP (`1280×720`, `<200 KB`) và biến thể `-sm.webp` (`640×360`, `≤60 KB`) cho **8 lá Swords còn lại** (`s06`–`s08`, `s10`–`s14` → hoàn thành `14/14` bộ Kiếm) và **3 lá Wands** (`w01`, `w03`, `w04`).
