@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Tarot Talk",
+    "slug": "tarot-talk",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.tarottalk.mobile"
+    },
+    "android": {
+      "package": "vn.tarottalk.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0a0f",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-sharing",
+      "expo-audio",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Cho phép Tarot Talk lưu ảnh Story 9:16 vào thư viện ảnh của bạn.",
+          "savePhotosPermission": "Cho phép Tarot Talk lưu ảnh Story 9:16 vào thư viện ảnh của bạn.",
+          "granularPermissions": ["photo"]
+        }
+      ]
+    ]
+  }
+}
