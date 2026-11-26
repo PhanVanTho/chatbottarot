@@ -1893,7 +1893,8 @@
         "What assumptions govern my thinking?",
         "How willing am I to lend aid to others? To request it when I need it?",
         "How prepared am I to deal with change? With unexpected outcomes?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s06-six-of-swords.webp"
     },
     {
       "name": "Seven of Swords",
@@ -1934,7 +1935,8 @@
         "What assumptions am I making?",
         "How well-defined is my sense of ethics?",
         "How should I respond when I know others are breaking the rules?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s07-seven-of-swords.webp"
     },
     {
       "name": "Eight of Swords",
@@ -1980,7 +1982,8 @@
         "Who's empowered to cut through the red tape?",
         "What, exactly, are the obstacles? What resources, exactly, are needed to move them?",
         "To what extent is your powerlessness a matter of attitude?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s08-eight-of-swords.webp"
     },
     {
       "name": "Nine of Swords",
@@ -2070,7 +2073,8 @@
         "What are the signs that the time for debate is over?",
         "How can you tell when interest has given way to obsession?",
         "When your own limits are reached, where can you turn for aid?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s10-ten-of-swords.webp"
     },
     {
       "name": "Page of Swords",
@@ -2112,7 +2116,8 @@
         "How comfortable are you with revealing your own ignorance?",
         "What are the marks of a good student?",
         "To what extent are you open to new information?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s11-page-of-swords.webp"
     },
     {
       "name": "Knight of Swords",
@@ -2159,7 +2164,8 @@
         "What do I really need to know?",
         "To what extent have I investigated the facts behind my situation?",
         "How can I share what I know without alienating others?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s12-knight-of-swords.webp"
     },
     {
       "name": "Queen of Swords",
@@ -2205,7 +2211,8 @@
         "What do I have a knack for? How might my special gift prove useful now?",
         "To what extent am I capable of saying what needs to be said?",
         "What is the best possible way to say what I want to say?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s13-queen-of-swords.webp"
     },
     {
       "name": "King of Swords",
@@ -2247,7 +2254,8 @@
         "What would your decision be if you had to render a binding verdict right now?",
         "How comfortable are you saying exactly what you mean? How often do you temper what you have to say for fear of offending others?",
         "If you were to ask others, \"What's my area of expertise?\" what would they say?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/s14-king-of-swords.webp"
     },
     {
       "name": "Ace of Wands",
@@ -2293,7 +2301,8 @@
         "What do I really want, more than anything else?",
         "What happens if I let this opportunity pass me by?",
         "How clearly have I defined my directions, values, and goals?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w01-ace-of-wands.webp"
     },
     {
       "name": "Two of Wands",
@@ -2377,7 +2386,8 @@
         "How can you make a habit of breaking your habits?",
         "How can you be a decisive leader in this circumstance?",
         "What's your action plan for the next week, month, year, or decade?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w03-three-of-wands.webp"
     },
     {
       "name": "Four of Wands",
@@ -2419,7 +2429,8 @@
         "To what extent am I doing my part?",
         "What kind of recognition would be most meaningful?",
         "How might a celebration now impact community morale?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w04-four-of-wands.webp"
     },
     {
       "name": "Five of Wands",

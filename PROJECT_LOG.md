@@ -738,6 +738,12 @@ Thực hiện tại thư mục backend:
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
 
+### [2026-11-26] - Bổ Sung 11 Ảnh Nền Tarot Backdrops (Hoàn Thành 14/14 Swords & 3/14 Wands — 53/78 Lá)
+- **Hạng mục đã thực hiện:**
+  - Tạo, nén chuẩn 16:9 WebP (`1280×720`, `<200 KB`) và biến thể `-sm.webp` (`640×360`, `≤60 KB`) cho **8 lá Swords còn lại** (`s06`–`s08`, `s10`–`s14` → hoàn thành `14/14` bộ Kiếm) và **3 lá Wands** (`w01`, `w03`, `w04`).
+  - Cập nhật trường `backdrop_url` trong [`Tarot_Deck/tarot-images.json`](Tarot_Deck/tarot-images.json) và kiểm định đạt `Validated 53 backdrops, errors=0` qua [`scripts/generate_sm_backdrops.py`](scripts/generate_sm_backdrops.py).
+  - Còn 25 lá (`w02`, `w05`–`w14` và `p01`–`p14`) chờ quota `generate_image` reset để bổ sung đợt cuối.
+
 ### [2026-11-26] - Bật Mặc Định Giao Diện Vòm Cầu 3D (`CosmosReading`) Cho Bản Build Production/Docker
 - **Nguyên nhân:** `frontend/.env` (chứa `VITE_COSMOS_UI=1`) bị loại khỏi Docker context theo chuẩn bảo mật, làm `isCosmosUiEnabled()` trả về `false` và hiển thị giao diện `TarotReadingForm` cũ sau khi build Docker.
 - **Khắc phục:**
