@@ -2344,7 +2344,8 @@
         "In a conflict, how do you decide who wins?",
         "What values govern your decision-making process?",
         "What choice will you make if you make no choice at all?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w02-two-of-wands.webp"
     },
     {
       "name": "Three of Wands",
@@ -2471,7 +2472,8 @@
         "To what extent is your current issue worth fighting for?",
         "What alternatives are there to outright conflict?",
         "What happens in a \"fair fight?\" How can you keep this fight fair?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w05-five-of-wands.webp"
     },
     {
       "name": "Six of Wands",
@@ -2601,7 +2603,8 @@
         "How quickly to you adapt to change?",
         "What would your response be to overwhelming, sudden change?",
         "What changes are on your horizon? How well have you prepared for them?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w08-eight-of-wands.webp"
     },
     {
       "name": "Nine of Wands",
@@ -2647,7 +2650,8 @@
         "How do you cope when things get really tough?",
         "When you get low, what encourages you to go on?",
         "At what point should you be able to let this situation go?"
-      ]
+      ],
+      "backdrop_url": "/tarot/backgrounds/w09-nine-of-wands.webp"
     },
     {
       "name": "Ten of Wands",

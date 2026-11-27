@@ -738,6 +738,12 @@ Thực hiện tại thư mục backend:
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
 
+### [2026-11-27] - Bổ Sung 4 Ảnh Nền Wands Backdrops (7/14 Wands — Tổng 57/78 Lá)
+- **Hạng mục đã thực hiện:**
+  - Tạo, kiểm tra chất lượng trực quan, nén chuẩn 16:9 WebP (`1280×720`, `<200 KB`) và biến thể `-sm.webp` (`640×360`, `≤60 KB`) cho **4 lá Wands** (`w02`, `w05`, `w08`, `w09` → đạt `7/14` Wands).
+  - Loại bỏ bản nháp `w06` do bị vệt khung tối cắt dọc giữa khung hình; phần còn lại (`21` lá: `w06`, `w07`, `w10`–`w14` và `p01`–`p14`) chờ quota `generate_image` reset sau `~52h` hoặc sinh qua phương án bổ sung.
+  - Cập nhật [`Tarot_Deck/tarot-images.json`](Tarot_Deck/tarot-images.json) và kiểm định đạt `Validated 57 backdrops, errors=0` qua [`scripts/generate_sm_backdrops.py`](scripts/generate_sm_backdrops.py).
+
 ### [2026-11-26] - Sửa Lỗi Nginx Chặn Ảnh `/tarot/*` & `/api/*` (`frontend/nginx.conf`)
 - **Nguyên nhân:** Khối `location ~* \.(?:css|js|...|png|jpe?g|gif|svg|webp)$ { try_files $uri =404; }` nằm trước các khối proxy `/tarot/` và `/tarot/backgrounds/` khiến toàn bộ ảnh lá bài (`.jpg`) và ảnh nền (`.webp`) trả về `404` trên Production Docker.
 - **Khắc phục:** Đặt `location ^~ /api/`, `location ~* ^/tarot/backgrounds/.*\.webp$` và `location ~* ^/tarot/` lên **trước** regex tài nguyên tĩnh SPA trong [`frontend/nginx.conf`](frontend/nginx.conf).
