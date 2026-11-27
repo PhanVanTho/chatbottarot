@@ -7,7 +7,8 @@ import {
   SpreadSlotIndex,
 } from '../../utils/cosmos/ritualMachine';
 import TopicListbox, { ListboxOption } from './TopicListbox';
-import { Shuffle, Key, Eye, EyeOff, ShieldCheck, Zap, Sparkles, RotateCcw } from 'lucide-react';
+import { validateQuestionInput, MAX_QUESTION_LENGTH } from '../../utils/questionGuard';
+import { Shuffle, Key, Eye, EyeOff, ShieldCheck, Zap, Sparkles, RotateCcw, AlertCircle } from 'lucide-react';
 
 interface PedestalDockProps {
   deck: TarotCard[];
@@ -86,6 +87,8 @@ export const PedestalDock: React.FC<PedestalDockProps> = ({
 
   const pickedCount = pickedIndices.length;
   const revealedCount = revealedSlots.filter(Boolean).length;
+  const questionValidation = validateQuestionInput(context, language);
+  const isQuestionInvalid = !questionValidation.valid;
 
   // Primary CTA is ALWAYS actionable once deck is loaded:
   // 0 picked -> Quick pick 3 cards
@@ -224,18 +227,41 @@ export const PedestalDock: React.FC<PedestalDockProps> = ({
               />
             </div>
 
-            <input
-              type="text"
-              value={context}
-              onChange={(e) => onContextChange(e.target.value)}
-              placeholder={
-                language === 'en'
-                  ? 'Ask your question...'
-                  : 'Nhập câu hỏi của bạn...'
-              }
-              aria-label={language === 'en' ? 'Reading question' : 'Câu hỏi trải bài'}
-              className="flex-1 min-w-0 min-h-[44px] rounded-xl sm:rounded-2xl border border-[var(--cosmos-line)] bg-[var(--cosmos-input-bg)] text-[var(--cosmos-ink)] placeholder:text-[var(--cosmos-muted)] px-3.5 text-sm outline-none focus:border-[var(--cosmos-accent)] transition-colors"
-            />
+            <div className="flex-1 min-w-0 relative">
+              <input
+                type="text"
+                value={context}
+                maxLength={MAX_QUESTION_LENGTH}
+                onChange={(e) => onContextChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!isShuffling && isDeckReady) {
+                      onMainActionClick();
+                    }
+                  }
+                }}
+                placeholder={
+                  language === 'en'
+                    ? 'Ask your question...'
+                    : 'Nhập câu hỏi của bạn...'
+                }
+                aria-label={language === 'en' ? 'Reading question' : 'Câu hỏi trải bài'}
+                aria-invalid={isQuestionInvalid}
+                className={`w-full min-w-0 min-h-[44px] rounded-xl sm:rounded-2xl border bg-[var(--cosmos-input-bg)] text-[var(--cosmos-ink)] placeholder:text-[var(--cosmos-muted)] px-3.5 ${
+                  context.length >= 400 ? 'pr-14' : ''
+                } text-sm outline-none transition-colors ${
+                  isQuestionInvalid
+                    ? 'border-rose-500/80 focus:border-rose-400'
+                    : 'border-[var(--cosmos-line)] focus:border-[var(--cosmos-accent)]'
+                }`}
+              />
+              {context.length >= 400 && (
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--cosmos-muted)]">
+                  {context.length}/{MAX_QUESTION_LENGTH}
+                </span>
+              )}
+            </div>
 
             {/* Desktop Shuffle & BYOK buttons */}
             <button
@@ -303,6 +329,17 @@ export const PedestalDock: React.FC<PedestalDockProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Inline Sensitive Keyword / Length Guard Warning */}
+        {isQuestionInvalid && questionValidation.message && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-rose-300 text-xs"
+          >
+            <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+            <span>{questionValidation.message}</span>
+          </div>
+        )}
 
         {/* Collapsible BYOK Energy Source Drawer */}
         {showByokPanel && (

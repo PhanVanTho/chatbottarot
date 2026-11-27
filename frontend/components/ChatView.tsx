@@ -3,6 +3,7 @@ import { User, ChatMessage, TarotRequest, View, TarotCard } from '../types';
 import { PolicyTabId } from '../utils/legalContent';
 import { api, API_ROOT } from '../api';
 import { isCosmosUiEnabled } from '../utils/env';
+import { validateQuestionInput } from '../utils/questionGuard';
 import AuthModal from './AuthModal';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -122,6 +123,12 @@ const ChatView: React.FC<ChatViewProps> = ({
     }
 
     const readingLang = formLanguage || language || 'vi';
+    const validation = validateQuestionInput(context, readingLang);
+    if (!validation.valid) {
+      toast.error(validation.message || 'Câu hỏi không hợp lệ.');
+      return;
+    }
+
     setCurrentReadingCards(cards);
 
     const domainEnMap: Record<string, string> = {

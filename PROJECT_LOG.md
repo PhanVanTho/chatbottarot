@@ -738,6 +738,14 @@ Thực hiện tại thư mục backend:
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
 
+### [2026-11-27] - Giới Hạn Từ Khóa Nhạy Cảm Cho Câu Hỏi & Ép LLM Trả Lời Bám Sát Câu Hỏi
+- **Backend ([`app/security/content_guard.py`](app/security/content_guard.py), [`app/routers/chatbot.py`](app/routers/chatbot.py)):**
+  - Chặn từ khóa nhạy cảm (tự hại, bạo lực/khủng bố, 18+/NSFW, tục tĩu, chất cấm, cờ bạc/lô đề, prompt injection) và giới hạn độ dài tối đa `500` ký tự tại cả `/api/v1/chat` và `/api/v1/chat/followup` trước khi gọi LLM hoặc trừ token (tránh nhận nhầm các từ tiếng Việt hợp lệ như `"từ từ"`).
+- **LLM Prompt Alignment ([`chatbot/services/tarot_agent.py`](chatbot/services/tarot_agent.py), [`app/routers/chatbot.py`](app/routers/chatbot.py)):**
+  - Bọc câu hỏi người dùng trong thẻ an toàn `<user_question>...</user_question>`, bổ sung quy tắc bắt buộc LLM trả lời thẳng vào đúng sự việc/đối tượng/thời điểm và mục đích của câu hỏi ở cả Tổng quan, 3 lá bài chi tiết, Lời khuyên và Follow-up.
+- **Frontend ([`frontend/utils/questionGuard.ts`](frontend/utils/questionGuard.ts), [`PedestalDock.tsx`](frontend/components/cosmos/PedestalDock.tsx), [`CosmosReading.tsx`](frontend/components/cosmos/CosmosReading.tsx), [`ChatView.tsx`](frontend/components/ChatView.tsx), [`TarotReadingForm.tsx`](frontend/components/chat/TarotReadingForm.tsx), [`FollowupChatSection.tsx`](frontend/components/chat/FollowupChatSection.tsx)):**
+  - Kiểm tra câu hỏi tức thì khi nhập/gửi, hiện cảnh báo trực quan dưới dock, giới hạn `maxLength={500}` và kiểm chứng qua [`tests/test_content_guard_and_prompt.py`](tests/test_content_guard_and_prompt.py).
+
 ### [2026-11-27] - Bổ Sung 4 Ảnh Nền Wands Backdrops (7/14 Wands — Tổng 57/78 Lá)
 - **Hạng mục đã thực hiện:**
   - Tạo, kiểm tra chất lượng trực quan, nén chuẩn 16:9 WebP (`1280×720`, `<200 KB`) và biến thể `-sm.webp` (`640×360`, `≤60 KB`) cho **4 lá Wands** (`w02`, `w05`, `w08`, `w09` → đạt `7/14` Wands).

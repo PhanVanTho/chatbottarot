@@ -14,6 +14,8 @@ import TarotCardImage from '../common/TarotCardImage';
 import { getCardBackdropTheme } from '../../utils/tarotBackdrop';
 import { soundManager } from '../../utils/soundManager';
 import { triggerCardSelectHaptic, triggerCardHoverHaptic, triggerSpreadCompleteHaptic } from '../../utils/haptics';
+import { validateQuestionInput, MAX_QUESTION_LENGTH } from '../../utils/questionGuard';
+import toast from 'react-hot-toast';
 
 interface TarotReadingFormProps {
   onSubmit: (
@@ -721,6 +723,11 @@ const TarotReadingForm: React.FC<TarotReadingFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedIndices.length < 3) return;
+    const validation = validateQuestionInput(context, language);
+    if (!validation.valid) {
+      toast.error(validation.message || 'Câu hỏi không hợp lệ.');
+      return;
+    }
     const finalContext = context.trim() || (language === 'en' ? 'No specific context provided.' : 'Chưa cung cấp bối cảnh cụ thể.');
     const selectedCardsNames = selectedIndices
       .map(idx => (deck && deck[idx] ? deck[idx].name : null))
@@ -1351,6 +1358,7 @@ const TarotReadingForm: React.FC<TarotReadingFormProps> = ({
               </label>
               <textarea
                 value={context}
+                maxLength={MAX_QUESTION_LENGTH}
                 onChange={(e) => setContext(e.target.value)}
                 rows={4}
                 placeholder={t('contextPlaceholder')}

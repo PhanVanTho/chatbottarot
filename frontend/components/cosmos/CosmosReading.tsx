@@ -41,6 +41,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { validateQuestionInput } from '../../utils/questionGuard';
 import './cosmos.css';
 
 export interface CosmosReadingProps {
@@ -408,6 +409,12 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
   );
 
   const submitReading = useCallback(() => {
+    const validation = validateQuestionInput(state.context, language);
+    if (!validation.valid) {
+      toast.error(validation.message || 'Câu hỏi không hợp lệ.');
+      return;
+    }
+
     const finalContext =
       state.context.trim() ||
       (language === 'en'
@@ -476,6 +483,12 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
   const handleMainActionClick = useCallback(() => {
     if (isShuffling || state.deck.length < 3) return;
 
+    const validation = validateQuestionInput(state.context, language);
+    if (!validation.valid) {
+      toast.error(validation.message || 'Câu hỏi không hợp lệ.');
+      return;
+    }
+
     if (state.pickedIndices.length < 3) {
       const toPick = pickRandomRemainingIndices(state.deck.length, state.pickedIndices, 3);
       if (toPick.length === 0) return;
@@ -498,7 +511,7 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
     }
 
     submitReading();
-  }, [isShuffling, state.deck.length, state.pickedIndices, state.revealedSlots, submitReading]);
+  }, [isShuffling, state.deck.length, state.pickedIndices, state.revealedSlots, state.context, language, submitReading]);
 
   if (isLoading) {
     const activeNames = state.pickedIndices.map(

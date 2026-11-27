@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import toast from 'react-hot-toast';
 import { api } from '../../api';
+import { validateQuestionInput, MAX_QUESTION_LENGTH } from '../../utils/questionGuard';
 
 interface FollowupItem {
   id: string;
@@ -56,6 +57,12 @@ export const FollowupChatSection: React.FC<FollowupChatSectionProps> = ({
   const handleSend = async (questionText: string) => {
     const cleanQ = questionText.trim();
     if (!cleanQ || isLoading) return;
+
+    const validation = validateQuestionInput(cleanQ, language);
+    if (!validation.valid) {
+      toast.error(validation.message || (isEn ? 'Invalid question.' : 'Câu hỏi không hợp lệ.'));
+      return;
+    }
 
     if (!customApiKey && userTokenBalance <= 0) {
       toast.error(
@@ -189,6 +196,7 @@ export const FollowupChatSection: React.FC<FollowupChatSectionProps> = ({
         <input
           type="text"
           value={inputQuestion}
+          maxLength={MAX_QUESTION_LENGTH}
           onChange={(e) => setInputQuestion(e.target.value)}
           placeholder={
             isEn
