@@ -1,46 +1,114 @@
 import React from 'react';
 import { PaymentPackage } from '../../types';
+import { Sparkles, Check, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+
+export type PackageBadgeType = 'popular' | 'bestValue' | null;
 
 interface PackageCardProps {
   pkg: PaymentPackage;
   onSelect: (pkgId: number) => void;
   isProcessing: boolean;
+  badgeType?: PackageBadgeType;
 }
 
-const PackageCard: React.FC<PackageCardProps> = ({ pkg, onSelect, isProcessing }) => {
+const PackageCard: React.FC<PackageCardProps> = ({
+  pkg,
+  onSelect,
+  isProcessing,
+  badgeType = null,
+}) => {
+  const { t, language } = useLanguage();
+  const isHighlighted = Boolean(badgeType);
+  const minEst = Math.max(1, Math.floor(pkg.tokens / 2));
+  const maxEst = Math.max(1, Math.floor(pkg.tokens));
+  const estCopy =
+    pkg.tokens <= 1
+      ? t('payment.est_reading_single').replace('{count}', '1')
+      : t('payment.est_readings')
+          .replace('{min}', String(minEst))
+          .replace('{max}', String(maxEst));
+  const pricePerToken = Math.round(pkg.amount_vnd / Math.max(1, pkg.tokens)).toLocaleString(
+    language === 'en' ? 'en-US' : 'vi-VN'
+  );
+
   return (
-    <div 
-      className="bg-white rounded-3xl border border-stone-100 p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col"
+    <div
+      className={`relative rounded-3xl p-6 sm:p-8 transition-all flex flex-col border ${
+        isHighlighted
+          ? 'bg-[#fbf9f4] dark:bg-[#131022] border-[#b45309]/60 dark:border-[#d4af5a]/65 shadow-[0_14px_38px_rgba(180,83,9,0.08)] dark:shadow-[0_14px_38px_rgba(212,175,90,0.08)]'
+          : 'bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 border-[#e2d6bc] dark:border-white/10 shadow-sm hover:border-[#b45309]/45 dark:hover:border-[#d4af5a]/40'
+      } text-[#1e1435] dark:text-[#f2ede4]`}
     >
-      <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center mb-6">
-          <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z" />
-          </svg>
-      </div>
-      <h3 className="text-xl font-bold text-stone-800 mb-2">{pkg.name}</h3>
-      <div className="flex items-baseline gap-1 mb-6">
-          <span className="text-4xl font-bold text-amber-600">{pkg.tokens}</span>
-          <span className="text-stone-400 text-sm font-medium uppercase tracking-widest">Tokens</span>
-      </div>
-      
-      <div className="space-y-3 mb-8 text-sm text-stone-500">
-          <p className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-              Không giới hạn thời gian
-          </p>
-          <p className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-              Tốc độ trả lời ưu tiên
-          </p>
+      {badgeType && (
+        <span
+          className={`absolute -top-3 right-6 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-sm ${
+            badgeType === 'bestValue'
+              ? 'bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d]'
+              : 'bg-[#b45309] text-white dark:bg-[#d4af5a]/20 dark:text-[#d4af5a] dark:border dark:border-[#d4af5a]/50'
+          }`}
+        >
+          {badgeType === 'bestValue' ? t('payment.best_value') : t('payment.popular')}
+        </span>
+      )}
+
+      <div className="flex items-start justify-between gap-3 mb-5">
+        <div className="w-12 h-12 rounded-2xl bg-[#b45309]/10 dark:bg-[#d4af5a]/15 border border-[#b45309]/25 dark:border-[#d4af5a]/30 flex items-center justify-center text-[#b45309] dark:text-[#d4af5a] shrink-0">
+          <Sparkles className="w-5 h-5" />
+        </div>
+        <span className="text-[11px] font-semibold text-[#5e5374] dark:text-[#b4adc2] bg-black/[0.04] dark:bg-white/[0.05] px-2.5 py-1 rounded-lg">
+          {t('payment.per_token').replace('{price}', pricePerToken)}
+        </span>
       </div>
 
-      <button 
+      <h3 className="text-xl font-serif font-bold text-[#1e1435] dark:text-[#f2ede4] mb-1.5">
+        {pkg.name}
+      </h3>
+
+      <div className="flex items-baseline gap-2 mb-2">
+        <span className="text-4xl font-bold text-[#b45309] dark:text-[#d4af5a] tabular-nums">
+          {pkg.tokens}
+        </span>
+        <span className="text-[#5e5374] dark:text-[#b4adc2] text-xs font-bold uppercase tracking-widest">
+          Tokens
+        </span>
+      </div>
+
+      <p className="text-xs font-medium text-[#b45309] dark:text-[#d4af5a]/90 mb-5 pb-4 border-b border-[#e2d6bc]/80 dark:border-white/10">
+        {estCopy}
+      </p>
+
+      <ul className="space-y-2.5 mb-7 text-xs sm:text-sm text-[#5e5374] dark:text-[#b4adc2]">
+        <li className="flex items-center gap-2.5">
+          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{t('payment.benefit_lifetime')}</span>
+        </li>
+        <li className="flex items-center gap-2.5">
+          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{t('payment.benefit_instant')}</span>
+        </li>
+        <li className="flex items-center gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#b45309] dark:text-[#d4af5a] shrink-0" />
+          <span>{t('payment.benefit_safe')}</span>
+        </li>
+      </ul>
+
+      <button
+        type="button"
         onClick={() => onSelect(pkg.id)}
         disabled={isProcessing}
-        className="mt-auto w-full py-3 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700 transition-all flex flex-col items-center"
+        className={`mt-auto w-full min-h-[52px] py-3 px-4 rounded-2xl font-bold transition-all flex flex-col items-center justify-center cursor-pointer disabled:opacity-50 ${
+          isHighlighted
+            ? 'bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] hover:opacity-90 shadow-md'
+            : 'bg-[#b45309] text-white dark:bg-white/10 dark:text-[#f2ede4] dark:border dark:border-[#d4af5a]/40 hover:opacity-95 dark:hover:bg-[#d4af5a] dark:hover:text-[#07060d]'
+        }`}
       >
-        <span>{pkg.amount_vnd.toLocaleString('vi-VN')} VNĐ</span>
-        <span className="text-[10px] opacity-70 font-normal uppercase tracking-tighter">Nạp ngay qua VietQR</span>
+        <span className="text-sm sm:text-base tabular-nums">
+          {pkg.amount_vnd.toLocaleString(language === 'en' ? 'en-US' : 'vi-VN')} VNĐ
+        </span>
+        <span className="text-[11px] opacity-85 font-medium tracking-wide">
+          {t('payment.pay_vietqr')}
+        </span>
       </button>
     </div>
   );

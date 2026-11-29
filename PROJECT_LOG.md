@@ -138,7 +138,7 @@ Cấu trúc thư mục hiện tại của dự án tại `d:\ChatbotTarot` (đã
 ```
 d:/ChatbotTarot/
 ├── .agent/                                 # Antigravity Workspace Customizations
-│   └── skills/                             # Thư viện kỹ năng kỹ thuật chuyên dụng (20 skills)
+│   └── skills/                             # Thư viện kỹ năng kỹ thuật chuyên dụng (25 skills)
 │       ├── fastapi-pro/                    # Hướng dẫn kiến trúc async, Pydantic v2, DI, JWT
 │       ├── sqlite-wal-optimization/        # Tối ưu hóa SQLite WAL mode, busy_timeout, locking
 │       ├── sepay-webhook-security/         # Bảo mật SePay Webhook, giải mã XOR, Idempotency
@@ -158,7 +158,12 @@ d:/ChatbotTarot/
 │       ├── prompt-injection-defense/       # Chống direct/indirect injection, delimiter escapes, mã hóa payload + references/
 │       ├── llm-security-audit/             # Kiểm toán bảo mật OWASP LLM Top 10, red-teaming & NIST AI RMF + references/
 │       ├── prompt-injection-mitigation/    # Giảm thiểu injection runtime, API rate limit & checklist LLM03-LLM10
-│       └── tarot-content-safety/           # Quy chuẩn 7 nhóm rủi ro, anti-bypass tiếng Việt & bảo vệ 4 điểm chạm AI của Tarot Talk
+│       ├── tarot-content-safety/           # Quy chuẩn 7 nhóm rủi ro, anti-bypass tiếng Việt & bảo vệ 4 điểm chạm AI của Tarot Talk
+│       ├── gdpr-compliant/                 # Quy chuẩn kỹ thuật GDPR, ẩn danh hóa PII, DSAR & data minimization
+│       ├── legal-advisor/                  # Soạn thảo Terms, Privacy, Disclaimer & Refund Policy chuẩn tuân thủ
+│       ├── pricing-strategy/               # Cấu trúc gói Năng Lượng/Token, anchor value & tối ưu trang Nạp Token
+│       ├── copywriting/                    # Microcopy chuyển đổi rõ ràng, nhất quán thương hiệu Tarot Talk
+│       └── tarot-policy-service-pro/       # Quy chuẩn kiến trúc & Dual-Theme VI/EN cho nhóm trang Chính sách & Dịch vụ
 ├── .agents/                                # Directory Junction (Tương thích chuẩn Antigravity)
 ├── docs/                                   # Tài liệu dự án
 │   └── AGENT_SKILLS_REPORT.md              # Báo cáo đánh giá và thiết lập Agent Skills
@@ -743,6 +748,43 @@ Thực hiện tại thư mục backend:
 ## 10. Change History
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
+
+### [2026-11-29] - Tối Ưu Điều Hướng Đa Thiết Bị Hybrid (PC Quick-Nav, Mobile Bottom Bar & Browser History)
+- **Điều Hướng PC 1-Chạm & Số Dư Token Tương Tác ([`frontend/App.tsx`](frontend/App.tsx), [`CosmosReading.tsx`](frontend/components/cosmos/CosmosReading.tsx), [`ChatView.tsx`](frontend/components/ChatView.tsx)):**
+  - Bổ sung dải tab chuyển trang nhanh 1-chạm trên màn hình Desktop (`lg:flex`: *Trải Bài*, *Quẻ Ngày*, *Lịch Sử*, *Năng Lượng*, *Hồ Sơ*, cùng *Admin* nếu có quyền) ngay ở phần giữa thanh top bar của `App.tsx`, đồng bộ kèm `ThemeLanguageControls` (`compact`) và nút icon *Hồ Sơ* trên tablet/mobile.
+  - Chuyển chip số dư Token trên Vòm Cầu 3D (`CosmosReading.tsx`) và thanh top bar `App.tsx` thành nút bấm mở thẳng trang `Nạp Năng Lượng` (`payment`).
+- **Thanh Điều Hướng Dưới Đáy Cho Mobile ([`MobileBottomNav.tsx`](frontend/components/MobileBottomNav.tsx), [`SupportChatWidget.tsx`](frontend/components/landing/SupportChatWidget.tsx), [`HistoryView.tsx`](frontend/components/HistoryView.tsx), [`ThemeLanguageControls.tsx`](frontend/components/ThemeLanguageControls.tsx)):**
+  - Tạo [`MobileBottomNav.tsx`](frontend/components/MobileBottomNav.tsx) (`md:hidden`, 5 mục: *Trang Chủ*, *Quẻ Ngày*, *Trải Bài*, *Lịch Sử*, *Năng Lượng*, chuẩn chạm `>= 48px`, tự ẩn khi vào Vòm Cầu 3D để giữ trọn không gian xoay 78 lá).
+  - Nâng vị trí nút nổi `SupportChatWidget.tsx` lên `bottom-[76px] md:bottom-6` để không bị chồng lên thanh điều hướng dưới đáy trên di động.
+  - Rút gọn phần đầu `HistoryView.tsx` (gỡ thanh header trùng thứ hai dưới top bar `App.tsx`, chỉ giữ tiêu đề và nút *Xóa Toàn Bộ Lịch Sử*), đồng bộ bảng màu Mystic Dark / Celestial Ivory và tăng vùng chạm `ThemeLanguageControls.tsx` (`min-h-[40px]` / `44px`).
+- **Đồng Bộ Browser Back/Forward (`parseHashRoute` & `navigateToView` trong [`frontend/App.tsx`](frontend/App.tsx)):**
+  - Mở rộng hash routing cho tất cả các trang (`#/landing`, `#/chat`, `#/daily`, `#/history`, `#/payment`, `#/profile`, `#/admin`, `#/policy/*`) để nút Back/Forward của trình duyệt và điện thoại lùi đúng ngữ cảnh trang.
+- **Kiểm Chứng:** `check_no_emoji.py` & `lint_native_select.py` đạt `OK`, `npx.cmd tsc --noEmit` thoát `0`, `npm.cmd run build` (`2043 modules`, `9.63s`) thoát `0`, `python -m pytest tests/ -v` đạt **54/54 PASSED** (`22.86s`). `[Chưa kiểm thử trực quan trình duyệt]` do Chrome DevTools MCP chưa mở port trên máy.
+
+### [2026-11-29] - Triển Khai Toàn Diện Nâng Cấp Trang Chính Sách & Dịch Vụ (Pha A -> Pha D)
+- **Pha A — Nhóm Chính Sách & Pháp Lý ([`frontend/App.tsx`](frontend/App.tsx), [`PolicyPage.tsx`](frontend/components/legal/PolicyPage.tsx), [`PolicyModal.tsx`](frontend/components/legal/PolicyModal.tsx), [`legalContent.ts`](frontend/utils/legalContent.ts)):**
+  - Ẩn thanh header phụ trùng lặp trong `App.tsx` khi `currentView === 'policy'` để loại bỏ hoàn toàn **Double Header**, giao quyền hiển thị cho duy nhất Top Bar thống nhất trên `PolicyPage.tsx`; bổ sung biểu tượng **Trang Chủ (`Home`)** chuẩn chạm `44px` ở góc trái tại [`CosmosReading.tsx`](frontend/components/cosmos/CosmosReading.tsx), [`ChatView.tsx`](frontend/components/ChatView.tsx), [`PolicyPage.tsx`](frontend/components/legal/PolicyPage.tsx) (`Quay Lại Trang Chủ` / `Back to Home`, rút gọn `Trang Chủ` trên mobile `< sm`) và thanh điều hướng phụ [`App.tsx`](frontend/App.tsx) (cập nhật chiều rộng tiêu đề giữa trên Vòm Cầu 3D để không chạm nhau ở `375px`).
+  - Gỡ bỏ dải màu tím-hồng và `backdrop-blur-2xl` nặng, đồng bộ bảng màu **Mystic Dark (`#d4af5a`)** & **Celestial Ivory (`#b45309`)** và khung đọc `max-w-[68ch]`.
+  - Bổ sung khối **Tóm Tắt Nhanh (TL;DR)** 3 ý ở đầu mỗi tài liệu, hàm tạo slug TOC [`slugifyHeading`](frontend/utils/legalContent.ts) dùng `.normalize('NFD')` bảo toàn dấu tiếng Việt, khối **GDPR Self-Service** (*Quản lý Hồ sơ*, *Kho Lịch sử & Xóa bản ghi*, *Yêu cầu xóa dữ liệu / Liên hệ `#landing-contact`*), và cập nhật [`legalContent.ts`](frontend/utils/legalContent.ts) cùng `PolicyModal.tsx` phản ánh đúng kiến trúc hiện hành (OAuth tối thiểu, Fernet AES-256, BYOK `sessionStorage`, SePay 24/7, kiểm duyệt AI 7 nhóm, Support Chat công khai không lưu lịch sử).
+- **Pha B — Khu Vực Nạp Năng Lượng & Hồ Sơ ([`PaymentView.tsx`](frontend/components/PaymentView.tsx), [`PackageCard.tsx`](frontend/components/payment/PackageCard.tsx), [`PaymentInvoiceModal.tsx`](frontend/components/payment/PaymentInvoiceModal.tsx), [`PaymentReportModal.tsx`](frontend/components/payment/PaymentReportModal.tsx), [`ProfileView.tsx`](frontend/components/ProfileView.tsx), [`ProfileInfoCard.tsx`](frontend/components/profile/ProfileInfoCard.tsx), [`ProfileHistoryTable.tsx`](frontend/components/profile/ProfileHistoryTable.tsx), [`TransactionDetailModal.tsx`](frontend/components/profile/TransactionDetailModal.tsx), [`i18n.ts`](frontend/utils/i18n.ts)):**
+  - Refactor toàn bộ màu cứng (`text-white`, `bg-white`, `border-stone-100`) sang Dual-Theme **Mystic Dark & Celestial Ivory** và bổ sung đầy đủ song ngữ **VI / EN** qua `useLanguage()`.
+  - Tại `PaymentView` & `PackageCard`: Bổ sung banner **Số dư Token hiện tại** & cam kết **SePay VietQR 5–30s / 0% phí ẩn / Không hết hạn**, gắn nhãn động *Phổ biến* / *Tiết kiệm nhất*, hiển thị ước tính số lượt trải bài 3 lá và đơn giá/Token, nâng vùng chạm nút Báo cáo sự cố đạt chuẩn `>= 44px` và đặt liên kết *Chính sách Nạp & Hoàn Năng Lượng* ngay cạnh dưới danh sách gói.
+  - Tại `ProfileView`: Chỉnh tiêu đề `font-serif font-bold` chuẩn dấu tiếng Việt với `Lora` (bỏ `italic font-black uppercase`), thay `promptInput` SweetAlert bằng modal form chuẩn Dual-Theme trong `ProfileView.tsx`, loại bỏ emoji trong `ProfileInfoCard` & `PaymentInvoiceModal`, đồng thời thêm thẻ **Quyền Riêng Tư & Dữ Liệu (GDPR)** liên kết tới Chính sách Bảo mật, Kho Lịch sử và `#landing-contact`.
+- **Pha C — Rà Soát Đồng Bộ [`HistoryView.tsx`](frontend/components/HistoryView.tsx) & [`DailyCardView.tsx`](frontend/components/DailyCardView.tsx):**
+  - Đồng bộ Dual-Theme Mystic Dark & Celestial Ivory trên cả `DailyCardView.tsx` (khắc phục nền tối cứng trước đó) và `HistoryView.tsx`, loại bỏ emoji trong badge follow-up và header text, chuẩn hóa nút bấm & filter pill `>= 44px`, bổ sung nút *Xóa bộ lọc* khi tìm kiếm không khớp và thêm `overflow-x-hidden` tránh tràn ngang ở `375px`.
+- **Pha D — Kiểm Chứng & Tình Trạng:**
+  - `check_no_emoji.py`: Đạt `0` emoji/dash trên 12 file UI; `lint_native_select.py`: Đạt `OK` trên 12 file UI.
+  - `npx.cmd tsc --noEmit`: Thoát `0` (không lỗi kiểu); `npm.cmd run build`: Đạt `2043 modules`, build `frontend/dist/` thành công trong `8.05s`.
+  - `python -m pytest tests/ -v`: Đạt **54/54 PASSED** (`22.17s`), 0 lỗi (không đụng chạm `app/`, `mobile/`, `database.db`).
+  - `[Chưa kiểm thử trực quan trình duyệt]`: Kết nối Chrome DevTools MCP không khả dụng trong phiên (`DevToolsActivePort` không tồn tại trên máy), chưa thực hiện chụp/kiểm tra trực quan tự động qua trình duyệt.
+
+### [2026-11-29] - Kiểm Toán Trang Chính Sách & Dịch Vụ, Cài Đặt 5 Skill GitHub & Lập Kế Hoạch Nâng Cấp
+- **Khảo Sát Chuẩn Ngành & Đánh Giá Khách Quan Hiện Trạng:**
+  - Đối chiếu nhóm Chính sách ([`PolicyPage.tsx`](frontend/components/legal/PolicyPage.tsx), [`PolicyModal.tsx`](frontend/components/legal/PolicyModal.tsx), [`legalContent.ts`](frontend/utils/legalContent.ts)) và nhóm Dịch vụ ([`PaymentView.tsx`](frontend/components/PaymentView.tsx), [`PackageCard.tsx`](frontend/components/payment/PackageCard.tsx), [`ProfileView.tsx`](frontend/components/ProfileView.tsx), [`HistoryView.tsx`](frontend/components/HistoryView.tsx), [`DailyCardView.tsx`](frontend/components/DailyCardView.tsx)) với chuẩn Stripe / Linear / OpenAI / CHANI / Labyrinthos.
+  - Xác định rõ nguyên nhân lỗi **Double Header** trên [`PolicyPage.tsx`](frontend/components/legal/PolicyPage.tsx) (stack cùng Drawer top bar ở [`App.tsx`](frontend/App.tsx)), màu tím-hồng lệch tông thương hiệu, slug TOC mất dấu tiếng Việt, lỗi tương phản **Celestial Ivory** (`text-white` trong `PaymentView.tsx` & `ProfileView.tsx`, `bg-white` trong `PackageCard.tsx`), và thiếu song ngữ EN / liên kết pháp lý tại khu vực nạp gói.
+- **Cài Đặt 5 Skill Mới Vào `.agent/skills/` (Đồng Bộ `.agents/skills/`):**
+  - Thẩm định và sao chép thuần Markdown (`.md`) từ GitHub vào [`.agent/skills/`](.agent/skills/): [`gdpr-compliant`](.agent/skills/gdpr-compliant/SKILL.md) (`github/awesome-copilot`), [`legal-advisor`](.agent/skills/legal-advisor/SKILL.md) (`rmyndharis/antigravity-skills`), [`pricing-strategy`](.agent/skills/pricing-strategy/SKILL.md) & [`copywriting`](.agent/skills/copywriting/SKILL.md) (`omer-metin/skills-for-antigravity`), cùng skill quy chuẩn chuyên biệt [`tarot-policy-service-pro`](.agent/skills/tarot-policy-service-pro/SKILL.md).
+  - Xóa sạch `.tmp_page_skills/`; kiểm chứng Python (`yaml.safe_load`) đạt `25/25` `SKILL.md` hợp lệ YAML (`BAD: []`), `JUNCTION: True`, `NON_MD: []`; cập nhật [`docs/AGENT_SKILLS_REPORT.md`](docs/AGENT_SKILLS_REPORT.md) và lập kế hoạch nâng cấp chi tiết (chưa chạm mã nguồn `app/` và `frontend/` ở bước lập kế hoạch này).
 
 ### [2026-11-29] - Phát Hành Chính Thức Landing Page Trang Chủ (`/`), Đẩy Lên Git & Đồng Bộ Triển Khai aaPanel
 - **Chính Thức Hóa Trang Chủ Landing Page ([`frontend/App.tsx`](frontend/App.tsx), [`frontend/components/Sidebar.tsx`](frontend/components/Sidebar.tsx)):**

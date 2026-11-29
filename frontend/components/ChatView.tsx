@@ -14,7 +14,7 @@ import TarotInterpretationResult from './chat/TarotInterpretationResult';
 import Mystic3DLoadingState from './chat/Mystic3DLoadingState';
 import ErrorBoundary from './ErrorBoundary';
 import Footer from './Footer';
-import { PlusCircle, Sparkles, History as HistoryIcon, User as UserIcon, BookOpen, Layers, Sun, Volume2, VolumeX, Menu } from 'lucide-react';
+import { PlusCircle, Sparkles, History as HistoryIcon, User as UserIcon, BookOpen, Layers, Sun, Volume2, VolumeX, Menu, Home } from 'lucide-react';
 import { soundManager } from '../utils/soundManager';
 
 const CosmosReading = React.lazy(() => import('./cosmos/CosmosReading'));
@@ -236,6 +236,8 @@ const ChatView: React.FC<ChatViewProps> = ({
               onAuthRequired={() => setShowAuthModal(true)}
               onActiveCardChange={onActiveCardChange}
               onOpenDrawer={onOpenDrawer}
+              onNavigateHome={() => onNavigateView?.('landing')}
+              onNavigatePayment={() => onNavigateView?.('payment')}
             />
           </Suspense>
         </ErrorBoundary>
@@ -268,6 +270,17 @@ const ChatView: React.FC<ChatViewProps> = ({
               className="min-w-[44px] min-h-[44px] -ml-1 rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 hover:border-amber-500/40 flex items-center justify-center text-gray-700 dark:text-gray-200 cursor-pointer shrink-0 transition-colors"
             >
               <Menu className="w-5 h-5" />
+            </button>
+          )}
+          {onNavigateView && (
+            <button
+              type="button"
+              onClick={() => onNavigateView('landing')}
+              aria-label={language === 'en' ? 'Back to Home' : 'Trang Chủ'}
+              title={language === 'en' ? 'Home' : 'Trang Chủ'}
+              className="min-w-[44px] min-h-[44px] rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 hover:border-amber-500/50 text-[#1e1435] dark:text-[#d4af5a] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+            >
+              <Home className="w-4 h-4" />
             </button>
           )}
           <h2 className="text-base sm:text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 dark:from-purple-400 dark:to-pink-500 bg-clip-text text-transparent whitespace-nowrap truncate">

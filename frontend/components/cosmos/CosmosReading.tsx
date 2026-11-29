@@ -34,6 +34,7 @@ import {
   Layers,
   Orbit,
   Menu,
+  Home,
   Sparkles,
   Sun,
   Moon,
@@ -60,6 +61,8 @@ export interface CosmosReadingProps {
   onAuthRequired: () => void;
   onActiveCardChange?: (card: TarotCard | null) => void;
   onOpenDrawer?: () => void;
+  onNavigateHome?: () => void;
+  onNavigatePayment?: () => void;
 }
 
 export const CosmosReading: React.FC<CosmosReadingProps> = ({
@@ -70,6 +73,8 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
   isLoggedIn,
   onActiveCardChange,
   onOpenDrawer,
+  onNavigateHome,
+  onNavigatePayment,
 }) => {
   const { language, setLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -607,8 +612,8 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
         }}
       />
 
-      {/* Top-Left Floating Drawer Trigger + Sigil Brand */}
-      <div className="fixed top-[max(env(safe-area-inset-top),0.75rem)] left-3 sm:left-5 z-30 flex items-center gap-2.5">
+      {/* Top-Left Floating Drawer Trigger + Home Icon + Sigil Brand */}
+      <div className="fixed top-[max(env(safe-area-inset-top),0.75rem)] left-3 sm:left-5 z-30 flex items-center gap-2">
         {onOpenDrawer && (
           <button
             type="button"
@@ -620,7 +625,19 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
           </button>
         )}
 
-        <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-[var(--cosmos-line)] bg-[var(--cosmos-glass)] backdrop-blur-xl pointer-events-none shadow-md">
+        {onNavigateHome && (
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            aria-label={language === 'en' ? 'Back to Home' : 'Quay về Trang Chủ'}
+            title={language === 'en' ? 'Home' : 'Trang Chủ'}
+            className="min-w-[44px] min-h-[44px] rounded-full border border-[var(--cosmos-line)] bg-[var(--cosmos-glass-strong)] backdrop-blur-xl text-[var(--cosmos-ink)] hover:border-[var(--cosmos-line-accent)] hover:text-[var(--cosmos-accent)] flex items-center justify-center cursor-pointer transition-colors shadow-lg"
+          >
+            <Home className="w-4 h-4" />
+          </button>
+        )}
+
+        <div className="hidden md:flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-[var(--cosmos-line)] bg-[var(--cosmos-glass)] backdrop-blur-xl pointer-events-none shadow-md">
           <div className="w-6 h-6 rounded-full border border-[var(--cosmos-line-accent)] flex items-center justify-center text-[var(--cosmos-accent)] shrink-0">
             <Sparkles className="w-3.5 h-3.5" />
           </div>
@@ -636,7 +653,7 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
       </div>
 
       {/* Top-Center Floating Whisper Pill */}
-      <div className="fixed top-[max(env(safe-area-inset-top),0.75rem)] left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[calc(100vw-164px)] sm:max-w-[460px]">
+      <div className="fixed top-[max(env(safe-area-inset-top),0.75rem)] left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[calc(100vw-224px)] sm:max-w-[420px]">
         <div className="px-3.5 sm:px-5 py-1.5 rounded-full border border-[var(--cosmos-line)] bg-[var(--cosmos-glass)] backdrop-blur-xl text-center shadow-lg">
           <h1 className="font-serif text-sm sm:text-xl font-semibold leading-tight text-[var(--cosmos-ink)] truncate">
             {skyTitle}
@@ -653,10 +670,16 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
         className="fixed top-[max(env(safe-area-inset-top),0.75rem)] right-3 sm:right-5 z-30 flex items-center gap-1.5 sm:gap-2"
       >
         {user && (
-          <div className="hidden lg:flex items-center gap-1.5 px-3 min-h-[42px] rounded-full border border-[var(--cosmos-line)] bg-[var(--cosmos-glass)] backdrop-blur-xl text-xs font-semibold text-[var(--cosmos-accent)]">
+          <button
+            type="button"
+            onClick={onNavigatePayment}
+            title={language === 'en' ? 'Top up Energy Tokens' : 'Nạp thêm Năng Lượng Token'}
+            aria-label={language === 'en' ? 'Top up Energy Tokens' : 'Nạp thêm Năng Lượng Token'}
+            className="hidden sm:flex items-center gap-1.5 px-3 min-h-[42px] rounded-full border border-[var(--cosmos-line)] bg-[var(--cosmos-glass)] hover:border-[var(--cosmos-line-accent)] backdrop-blur-xl text-xs font-semibold text-[var(--cosmos-accent)] transition-colors cursor-pointer"
+          >
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--cosmos-accent)] animate-pulse" />
-            <span>{(user.token_balance ?? 0).toFixed(2)}</span>
-          </div>
+            <span className="tabular-nums">{(user.token_balance ?? 0).toFixed(2)}</span>
+          </button>
         )}
 
         <button

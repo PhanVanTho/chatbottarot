@@ -2,13 +2,18 @@ import React, { useState, useEffect, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
-  FileText, ShieldCheck, Scale, Zap, ArrowLeft,
-  Clock, CheckCircle, AlertTriangle, Share2, Copy, Check,
-  ChevronRight, Lock, ExternalLink, Sparkles
+  FileText, ShieldCheck, Scale, Zap, Home,
+  Clock, CheckCircle, Copy, Check, Menu,
+  ChevronRight, Lock, Sparkles, UserCheck, History, MessageSquareWarning
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../api';
-import { Policy } from '../../types';
+import { Policy, View } from '../../types';
+import {
+  getFallbackPolicyDoc,
+  policyDocToMarkdown,
+  slugifyHeading,
+} from '../../utils/legalContent';
 import toast from 'react-hot-toast';
 import ThemeLanguageControls from '../ThemeLanguageControls';
 import Footer from '../Footer';
@@ -17,6 +22,11 @@ export interface PolicyPageProps {
   initialSlug?: string;
   onNavigateBack: () => void;
   onSelectPolicy?: (slug: string) => void;
+  onOpenDrawer?: () => void;
+  onNavigateView?: (view: View) => void;
+  onNavigateContact?: () => void;
+  onOpenAuth?: () => void;
+  isLoggedIn?: boolean;
 }
 
 const POLICY_METADATA = [
@@ -41,8 +51,8 @@ const POLICY_METADATA = [
     label_vi: 'Miễn Trừ Trách Nhiệm',
     label_en: 'Disclaimer',
     icon: <Scale className="w-4 h-4" />,
-    badge_vi: 'Pháp Lý & Tâm Linh',
-    badge_en: 'Legal & Spiritual',
+    badge_vi: 'Pháp Lý & Tâm Lý',
+    badge_en: 'Legal & Reflective',
   },
   {
     slug: 'payment-policy',
@@ -54,22 +64,38 @@ const POLICY_METADATA = [
   },
 ];
 
+function extractNodeText(children: React.ReactNode): string {
+  if (typeof children === 'string' || typeof children === 'number') {
+    return String(children);
+  }
+  if (Array.isArray(children)) {
+    return children.map(extractNodeText).join('');
+  }
+  if (React.isValidElement<{ children?: React.ReactNode }>(children)) {
+    return extractNodeText(children.props.children);
+  }
+  return '';
+}
+
 export const PolicyPage: React.FC<PolicyPageProps> = ({
   initialSlug = 'terms',
   onNavigateBack,
   onSelectPolicy,
+  onOpenDrawer,
+  onNavigateView,
+  onNavigateContact,
+  onOpenAuth,
+  isLoggedIn = false,
 }) => {
   const { language } = useLanguage();
   const lang = language === 'en' ? 'en' : 'vi';
 
-  // Normalize slug in case someone passes 'refund'
   const normalizedInitial = initialSlug === 'refund' ? 'payment-policy' : initialSlug;
   const [activeSlug, setActiveSlug] = useState<string>(normalizedInitial);
   const [policyData, setPolicyData] = useState<Policy | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
-  // Sync when initialSlug prop updates
   useEffect(() => {
     if (initialSlug) {
       const s = initialSlug === 'refund' ? 'payment-policy' : initialSlug;
@@ -77,11 +103,11 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
     }
   }, [initialSlug]);
 
-  // Fetch policy from backend database
   useEffect(() => {
     let isMounted = true;
     const fetchPolicy = async () => {
       setIsLoading(true);
+      setPolicyData(null);
       try {
         const data = await api.getPolicy(activeSlug);
         if (isMounted) {
@@ -89,7 +115,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           setIsLoading(false);
         }
       } catch (err) {
-        console.warn(`Failed to fetch policy '${activeSlug}' from API, using fallback.`, err);
+        console.warn(`Failed to fetch policy '${activeSlug}' from API, using local fallback.`, err);
         if (isMounted) {
           setIsLoading(false);
         }
@@ -117,23 +143,25 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Get current content based on language
+  const fallbackDoc = useMemo(() => getFallbackPolicyDoc(activeSlug, lang), [activeSlug, lang]);
+
   const title = useMemo(() => {
     if (policyData) {
-      return lang === 'en' ? policyData.title_en : policyData.title_vi;
+      const apiTitle = lang === 'en' ? policyData.title_en : policyData.title_vi;
+      if (apiTitle?.trim()) return apiTitle;
     }
-    const meta = POLICY_METADATA.find((m) => m.slug === activeSlug);
-    return meta ? (lang === 'en' ? meta.label_en : meta.label_vi) : 'Chính Sách';
-  }, [policyData, lang, activeSlug]);
+    return fallbackDoc.title;
+  }, [policyData, lang, fallbackDoc]);
 
   const content = useMemo(() => {
-    if (policyData) {
-      return lang === 'en' ? policyData.content_en : policyData.content_vi;
-    }
-    return '';
-  }, [policyData, lang]);
+    const apiContent = policyData
+      ? (lang === 'en' ? policyData.content_en : policyData.content_vi)?.trim()
+      : '';
+    if (apiContent) return apiContent;
+    return policyDocToMarkdown(fallbackDoc);
+  }, [policyData, lang, fallbackDoc]);
 
-  // Extract Table of Contents (TOC) from Markdown ## headings
+  // Extract Table of Contents (TOC) from Markdown ## headings using NFD accent-preserving slug
   const tableOfContents = useMemo(() => {
     if (!content) return [];
     const lines = content.split('\n');
@@ -142,9 +170,8 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
     lines.forEach((line) => {
       const match = line.match(/^##\s+(.+)$/);
       if (match) {
-        const rawText = match[1].trim();
-        const id = 'sec-' + rawText.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        items.push({ id, text: rawText });
+        const rawText = match[1].replace(/\*\*/g, '').trim();
+        items.push({ id: slugifyHeading(rawText), text: rawText });
       }
     });
 
@@ -152,72 +179,98 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
   }, [content]);
 
   const currentMeta = POLICY_METADATA.find((m) => m.slug === activeSlug) || POLICY_METADATA[0];
+  const backLabel = lang === 'en' ? 'Back to Home' : 'Quay Lại Trang Chủ';
+  const backLabelShort = lang === 'en' ? 'Home' : 'Trang Chủ';
+
+  const handleGdprProtectedView = (target: 'profile' | 'history') => {
+    if (isLoggedIn) {
+      onNavigateView?.(target);
+      return;
+    }
+    onOpenAuth?.();
+  };
 
   return (
-    <div className="flex-1 w-full overflow-y-auto bg-[#faf8f5] dark:bg-[#0a0a0f] text-stone-900 dark:text-gray-100 transition-colors duration-300">
-      
-      {/* ── Top Navigation Bar / Breadcrumb ── */}
-      <div className="sticky top-0 z-30 bg-white/90 dark:bg-[#0d0d16]/90 backdrop-blur-md border-b border-black/5 dark:border-white/10 px-4 md:px-8 py-3.5 flex items-center justify-between gap-4">
-        {/* Left: Glowing Back Button & Brand Logo */}
-        <div className="flex items-center gap-2 md:gap-4 text-xs md:text-sm">
+    <div className="flex-1 w-full overflow-y-auto overflow-x-hidden bg-[#f8f6f0] dark:bg-[#07060d] text-[#1e1435] dark:text-[#f2ede4] transition-colors duration-300">
+      {/* Unified Single Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 backdrop-blur-md border-b border-[#e2d6bc] dark:border-white/10 pt-[max(env(safe-area-inset-top),0.45rem)] pb-2.5 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          {onOpenDrawer && (
+            <button
+              type="button"
+              onClick={onOpenDrawer}
+              aria-label={lang === 'en' ? 'Open navigation menu' : 'Mở thanh điều hướng'}
+              className="min-w-[44px] min-h-[44px] rounded-xl border border-[#e2d6bc] dark:border-white/10 bg-[#f8f6f0] dark:bg-white/5 hover:border-[#b45309]/60 dark:hover:border-[#d4af5a]/50 text-[#1e1435] dark:text-[#f2ede4] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={onNavigateBack}
-            className="group flex items-center gap-2 px-3.5 py-1.5 md:px-4 md:py-2 rounded-2xl bg-gradient-to-r from-purple-600/15 to-pink-600/15 hover:from-purple-600 hover:to-pink-600 border border-purple-500/30 text-purple-700 dark:text-purple-300 hover:text-white font-bold text-xs md:text-sm shadow-sm hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300 active:scale-95 cursor-pointer"
+            aria-label={backLabel}
+            className="min-h-[44px] group inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-full border border-[#b45309]/40 dark:border-[#d4af5a]/40 bg-[#b45309]/10 dark:bg-[#d4af5a]/10 hover:bg-[#b45309] dark:hover:bg-[#d4af5a] text-[#b45309] dark:text-[#d4af5a] hover:text-white dark:hover:text-[#07060d] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            <span>{lang === 'en' ? 'Back to Readings' : 'Quay Lại Trải Bài'}</span>
+            <Home className="w-4 h-4 shrink-0" />
+            <span className="sm:hidden whitespace-nowrap">{backLabelShort}</span>
+            <span className="hidden sm:inline whitespace-nowrap">{backLabel}</span>
           </button>
 
           <div
-            className="hidden sm:flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+            className="hidden md:flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity shrink-0 pl-1"
             onClick={onNavigateBack}
           >
-            <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-purple-600 to-amber-500 flex items-center justify-center text-white shadow-md">
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+            <div className="w-7 h-7 rounded-lg border border-[#b45309]/30 dark:border-[#d4af5a]/35 bg-[#b45309]/10 dark:bg-[#d4af5a]/15 flex items-center justify-center text-[#b45309] dark:text-[#d4af5a]">
+              <Sparkles className="w-3.5 h-3.5" />
             </div>
-            <span className="font-black text-sm bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 dark:from-purple-300 dark:via-pink-300 dark:to-amber-300 bg-clip-text text-transparent font-title tracking-tight">
-              TAROT TALK
+            <span className="font-serif font-bold text-sm text-[#1e1435] dark:text-[#f2ede4] tracking-wide">
+              Tarot Talk
             </span>
           </div>
 
-          <span className="text-stone-300 dark:text-white/20 hidden md:inline">/</span>
-          <span className="text-stone-500 dark:text-gray-400 text-xs hidden md:inline">
-            {lang === 'en' ? 'Legal Policies' : 'Văn Bản Pháp Lý'}
+          <span className="text-[#c5b99e] dark:text-white/20 hidden lg:inline">/</span>
+          <span className="text-[#5e5374] dark:text-[#b4adc2] text-xs hidden lg:inline shrink-0">
+            {lang === 'en' ? 'Legal & Trust' : 'Pháp Lý & Minh Bạch'}
           </span>
-          <span className="text-stone-300 dark:text-white/20 hidden sm:inline">/</span>
-          <span className="font-bold text-purple-600 dark:text-purple-400 text-xs truncate max-w-[120px] md:max-w-none">
+          <span className="text-[#c5b99e] dark:text-white/20 hidden xl:inline">/</span>
+          <span className="font-semibold text-[#b45309] dark:text-[#d4af5a] text-xs truncate hidden xl:inline">
             {title}
           </span>
         </div>
 
-        {/* Right: Share / Copy Link & Theme/Language Controls */}
-        <div className="flex items-center gap-2 md:gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={handleCopyLink}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-600 dark:text-gray-300 text-xs font-semibold transition-all cursor-pointer border border-black/5 dark:border-white/5"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[#f8f6f0] dark:bg-white/5 hover:border-[#b45309]/50 dark:hover:border-[#d4af5a]/40 text-[#5e5374] dark:text-[#b4adc2] hover:text-[#1e1435] dark:hover:text-[#f2ede4] text-xs font-semibold transition-colors cursor-pointer border border-[#e2d6bc] dark:border-white/10"
             title={lang === 'en' ? 'Share link' : 'Sao chép liên kết'}
+            aria-label={lang === 'en' ? 'Share policy link' : 'Sao chép liên kết chính sách'}
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">{copied ? (lang === 'en' ? 'Copied' : 'Đã Chép') : (lang === 'en' ? 'Share' : 'Chia Sẻ')}</span>
+            {copied ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
+            <span className="hidden sm:inline">{copied ? (lang === 'en' ? 'Copied' : 'Đã Chép') : (lang === 'en' ? 'Share' : 'Chia Sẻ')}</span>
           </button>
 
           <ThemeLanguageControls />
         </div>
-      </div>
+      </header>
 
-      {/* ── Policy Selector Tabs ── */}
+      {/* Policy Selector Tabs */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-2">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2" role="tablist">
           {POLICY_METADATA.map((tab) => {
             const isActive = activeSlug === tab.slug;
             return (
               <button
                 key={tab.slug}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => handleSelectTab(tab.slug)}
-                className={`flex items-center gap-2.5 px-4 md:px-5 py-3 rounded-2xl text-xs md:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[44px] flex items-center gap-2 px-4 md:px-5 py-2.5 rounded-2xl text-xs md:text-sm font-semibold transition-all shrink-0 cursor-pointer border ${
                   isActive
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/25 scale-[1.02]'
-                    : 'bg-white/80 dark:bg-[#120f24] text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-white border border-black/5 dark:border-white/5'
+                    ? 'bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] border-transparent shadow-sm'
+                    : 'bg-[#fbf9f4] dark:bg-[#0e0c18] text-[#5e5374] dark:text-[#b4adc2] hover:text-[#1e1435] dark:hover:text-[#f2ede4] border-[#e2d6bc] dark:border-white/10 hover:border-[#b45309]/50 dark:hover:border-[#d4af5a]/40'
                 }`}
               >
                 {tab.icon}
@@ -228,57 +281,61 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         </div>
       </div>
 
-      {/* ── Main Container: 2-Column Layout ── */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* ── Left Sticky Sidebar (Table of Contents & Trust Badges) ── */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-6">
-          
+      {/* Main Container: 2-Column Layout */}
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-9 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* Left Sticky Sidebar (Document Overview + Sticky TOC) */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
           {/* Document Overview Card */}
-          <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#0e0b1c]/90 backdrop-blur-xl border border-amber-500/20 dark:border-purple-500/20 shadow-[0_10px_30px_rgba(0,0,0,0.05)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.4)] space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[11px] font-black uppercase tracking-wider">
+          <div className="p-6 rounded-3xl bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 border border-[#e2d6bc] dark:border-[#d4af5a]/20 shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#b45309]/10 dark:bg-[#d4af5a]/15 border border-[#b45309]/25 dark:border-[#d4af5a]/25 text-[#b45309] dark:text-[#d4af5a] text-[11px] font-bold uppercase tracking-wider">
                 <Lock className="w-3 h-3" />
                 {lang === 'en' ? currentMeta.badge_en : currentMeta.badge_vi}
               </span>
-              <span className="text-[11px] text-stone-400 dark:text-gray-500 flex items-center gap-1 font-medium">
+              <span className="text-[11px] text-[#5e5374] dark:text-[#b4adc2] flex items-center gap-1 font-medium shrink-0">
                 <Clock className="w-3 h-3" />
-                {policyData?.updated_at ? new Date(policyData.updated_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN') : '03/11/2026'}
+                {policyData?.updated_at
+                  ? new Date(policyData.updated_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN')
+                  : fallbackDoc.lastUpdated}
               </span>
             </div>
 
-            <h1 className="text-xl md:text-2xl font-black text-stone-900 dark:text-purple-100 font-title leading-tight">
+            <h1 className="text-xl md:text-2xl font-bold font-serif text-[#1e1435] dark:text-[#f2ede4] leading-snug">
               {title}
             </h1>
 
-            <p className="text-xs text-stone-500 dark:text-gray-400 leading-relaxed">
+            <p className="text-xs text-[#5e5374] dark:text-[#b4adc2] leading-relaxed">
               {lang === 'en'
-                ? 'Official legal policy document governing Tarot Talk. Verified for Google OAuth 2.0 & payment compliance.'
-                : 'Văn bản quy chế pháp lý chính thức của Tarot Talk. Tuân thủ tiêu chuẩn Google OAuth 2.0 và quy định ngân hàng.'}
+                ? 'Official legal documentation for Tarot Talk. Audited for Google OAuth 2.0, GDPR data stewardship, and SePay VietQR compliance.'
+                : 'Văn bản quy chế chính thức của Tarot Talk, tuân thủ tiêu chuẩn Google OAuth 2.0, bảo vệ dữ liệu GDPR và đối soát thanh toán VietQR.'}
             </p>
 
-            <div className="pt-2 border-t border-black/5 dark:border-white/5 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="pt-3 border-t border-[#e2d6bc]/80 dark:border-white/10 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 <CheckCircle className="w-4 h-4 shrink-0" />
-                <span>{lang === 'en' ? 'GDPR & Privacy Verified' : 'Bảo mật GDPR & Quyền Riêng Tư'}</span>
+                <span>{lang === 'en' ? 'Google OAuth Minimal Scope & GDPR' : 'Google OAuth tối thiểu & chuẩn GDPR'}</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-purple-600 dark:text-purple-400">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#b45309] dark:text-[#d4af5a]">
                 <CheckCircle className="w-4 h-4 shrink-0" />
-                <span>{lang === 'en' ? 'AES-256 Symmetric Encryption' : 'Mã hóa API Key chuẩn AES-256'}</span>
+                <span>{lang === 'en' ? 'Fernet AES-256 & BYOK sessionStorage' : 'Fernet AES-256 & BYOK sessionStorage'}</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#1e1435] dark:text-[#f2ede4]">
+                <CheckCircle className="w-4 h-4 shrink-0 text-[#b45309] dark:text-[#d4af5a]" />
+                <span>{lang === 'en' ? '7-Group Pre-LLM Safety Guardrails' : 'Lớp kiểm duyệt an toàn AI 7 nhóm'}</span>
               </div>
             </div>
           </div>
 
-          {/* Table of Contents (TOC) */}
+          {/* Sticky Table of Contents (TOC) */}
           {tableOfContents.length > 0 && (
-            <div className="p-6 rounded-3xl bg-white/80 dark:bg-[#0e0b1c]/80 backdrop-blur-xl border border-black/5 dark:border-white/5 shadow-sm space-y-3">
-              <h2 className="text-xs font-black uppercase tracking-widest text-stone-400 dark:text-gray-400">
+            <div className="p-6 rounded-3xl bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 border border-[#e2d6bc] dark:border-white/10 shadow-sm space-y-3">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#5e5374] dark:text-[#b4adc2]">
                 {lang === 'en' ? 'Table of Contents' : 'Mục Lục Điều Hướng'}
               </h2>
-              <nav className="space-y-1.5">
-                {tableOfContents.map((item, idx) => (
+              <nav className="space-y-1" aria-label={lang === 'en' ? 'Document sections' : 'Mục lục điều khoản'}>
+                {tableOfContents.map((item) => (
                   <a
-                    key={idx}
+                    key={item.id}
                     href={`#${item.id}`}
                     onClick={(e) => {
                       e.preventDefault();
@@ -287,116 +344,208 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }
                     }}
-                    className="flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-stone-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-black/5 dark:hover:bg-white/5 transition-all group"
+                    className="min-h-[40px] flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-[#5e5374] dark:text-[#b4adc2] hover:text-[#b45309] dark:hover:text-[#d4af5a] hover:bg-black/5 dark:hover:bg-white/5 transition-colors group"
                   >
-                    <ChevronRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-purple-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 text-[#b45309]/70 dark:text-[#d4af5a]/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
                     <span className="truncate">{item.text}</span>
                   </a>
                 ))}
               </nav>
             </div>
           )}
-
         </aside>
 
-        {/* ── Right Content Column (Markdown Article) ── */}
-        <main className="lg:col-span-8 p-6 md:p-10 rounded-3xl bg-white/95 dark:bg-[#0e0b1c]/95 backdrop-blur-2xl border border-amber-500/20 dark:border-purple-500/20 shadow-[0_15px_45px_rgba(0,0,0,0.05)] dark:shadow-[0_15px_60px_rgba(0,0,0,0.4)]">
-          
+        {/* Right Content Column */}
+        <section className="lg:col-span-8 p-5 sm:p-8 md:p-10 rounded-3xl bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 border border-[#e2d6bc] dark:border-[#d4af5a]/20 shadow-sm">
           {isLoading ? (
             <div className="py-20 flex flex-col items-center justify-center space-y-4">
-              <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-stone-400 dark:text-gray-400 font-medium">
+              <div className="w-10 h-10 border-4 border-[#d4af5a] border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs text-[#5e5374] dark:text-[#b4adc2] font-medium">
                 {lang === 'en' ? 'Loading policy document...' : 'Đang nạp văn bản chính sách...'}
               </p>
             </div>
           ) : (
-            <article className="prose prose-stone dark:prose-invert max-w-none">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  h1: ({ node, ...props }) => (
-                    <h1
-                      className="text-2xl md:text-3xl font-black text-stone-900 dark:text-purple-100 pb-4 border-b border-black/10 dark:border-white/10 font-title tracking-tight"
-                      {...props}
-                    />
-                  ),
-                  h2: ({ node, ...props }) => {
-                    const textContent = String(props.children || '');
-                    const headingId = 'sec-' + textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                    return (
-                      <h2
-                        id={headingId}
-                        className="text-lg md:text-xl font-bold text-purple-900 dark:text-purple-200 mt-8 mb-3 pt-4 border-t border-black/5 dark:border-white/5 scroll-mt-24 flex items-center gap-2"
+            <div className="max-w-[68ch] mx-auto space-y-7">
+              {/* TL;DR Summary Block */}
+              <div className="p-5 rounded-2xl bg-amber-500/[0.06] dark:bg-[#d4af5a]/[0.06] border border-[#b45309]/25 dark:border-[#d4af5a]/25 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#b45309] dark:text-[#d4af5a]">
+                  {lang === 'en' ? 'At a Glance (TL;DR)' : 'Tóm Tắt Nhanh (TL;DR)'}
+                </p>
+                <ul className="space-y-2 text-[14px] md:text-[15px] text-[#1e1435] dark:text-[#f2ede4]">
+                  {fallbackDoc.tldr.map((bullet, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#b45309] dark:bg-[#d4af5a] shrink-0" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Markdown Article Body */}
+              <article className="prose prose-stone dark:prose-invert max-w-none font-sans">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    h1: ({ node, ...props }) => (
+                      <h1
+                        className="text-2xl md:text-3xl font-bold font-serif text-[#1e1435] dark:text-[#f2ede4] pb-4 border-b border-[#e2d6bc] dark:border-white/10 leading-snug"
                         {...props}
                       />
-                    );
-                  },
-                  h3: ({ node, ...props }) => (
-                    <h3
-                      className="text-base font-bold text-stone-800 dark:text-purple-300 mt-5 mb-2"
-                      {...props}
-                    />
-                  ),
-                  p: ({ node, ...props }) => (
-                    <p
-                      className="text-sm md:text-base text-stone-700 dark:text-gray-300 leading-relaxed mb-4"
-                      {...props}
-                    />
-                  ),
-                  ul: ({ node, ...props }) => (
-                    <ul className="space-y-2 my-4 list-disc list-inside text-sm md:text-base text-stone-700 dark:text-gray-300" {...props} />
-                  ),
-                  li: ({ node, ...props }) => (
-                    <li className="leading-relaxed pl-1" {...props} />
-                  ),
-                  blockquote: ({ node, ...props }) => (
-                    <blockquote
-                      className="my-6 p-4 md:p-5 rounded-2xl bg-amber-500/10 dark:bg-purple-950/40 border-l-4 border-amber-500 dark:border-purple-500 not-italic text-sm text-stone-800 dark:text-purple-200 shadow-sm"
-                      {...props}
-                    />
-                  ),
-                  strong: ({ node, ...props }) => (
-                    <strong className="font-bold text-stone-900 dark:text-amber-300" {...props} />
-                  ),
-                  hr: () => (
-                    <hr className="my-8 border-black/10 dark:border-white/10" />
-                  ),
-                }}
-              >
-                {content}
-              </ReactMarkdown>
-            </article>
-          )}
+                    ),
+                    h2: ({ node, ...props }) => {
+                      const plainText = extractNodeText(props.children).trim();
+                      const headingId = slugifyHeading(plainText);
+                      return (
+                        <h2
+                          id={headingId}
+                          className="text-lg md:text-xl font-bold font-serif text-[#1e1435] dark:text-[#d4af5a] mt-8 mb-3 pt-5 border-t border-[#e2d6bc]/80 dark:border-white/10 scroll-mt-24"
+                          {...props}
+                        />
+                      );
+                    },
+                    h3: ({ node, ...props }) => (
+                      <h3
+                        className="text-base font-bold text-[#1e1435] dark:text-[#f2ede4] mt-5 mb-2"
+                        {...props}
+                      />
+                    ),
+                    p: ({ node, ...props }) => (
+                      <p
+                        className="text-[15px] md:text-base text-[#3b2f4a] dark:text-[#d6d0e0] leading-relaxed mb-4"
+                        {...props}
+                      />
+                    ),
+                    ul: ({ node, ...props }) => (
+                      <ul
+                        className="space-y-2 my-4 list-disc list-inside text-[15px] md:text-base text-[#3b2f4a] dark:text-[#d6d0e0]"
+                        {...props}
+                      />
+                    ),
+                    li: ({ node, ...props }) => (
+                      <li className="leading-relaxed pl-1" {...props} />
+                    ),
+                    blockquote: ({ node, ...props }) => (
+                      <blockquote
+                        className="my-6 p-4 md:p-5 rounded-2xl bg-amber-500/[0.08] dark:bg-[#d4af5a]/10 border-l-4 border-[#b45309] dark:border-[#d4af5a] not-italic text-sm text-[#1e1435] dark:text-[#f2ede4]"
+                        {...props}
+                      />
+                    ),
+                    strong: ({ node, ...props }) => (
+                      <strong className="font-bold text-[#1e1435] dark:text-[#f2ede4]" {...props} />
+                    ),
+                    hr: () => (
+                      <hr className="my-8 border-[#e2d6bc] dark:border-white/10" />
+                    ),
+                  }}
+                >
+                  {content}
+                </ReactMarkdown>
+              </article>
 
-          {/* Document Footer Call-To-Action */}
-          <div className="mt-12 pt-8 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-xs text-stone-500 dark:text-gray-400 text-center sm:text-left">
-              <p className="font-semibold text-stone-700 dark:text-gray-300">
-                {lang === 'en' ? 'Questions regarding our policies?' : 'Bạn có thắc mắc về các điều khoản?'}
-              </p>
-              <p>{lang === 'en' ? 'Contact our administration via the Reports tab.' : 'Liên hệ Ban Quản Trị qua mục Báo Cáo Sự Cố.'}</p>
+              {/* GDPR Self-Service Rights Panel */}
+              <div className="p-5 md:p-6 rounded-2xl bg-[#f8f6f0] dark:bg-[#141122] border border-[#e2d6bc] dark:border-[#d4af5a]/25 space-y-4">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#b45309] dark:text-[#d4af5a]">
+                    {lang === 'en' ? 'GDPR Data Stewardship & Self-Service' : 'Quyền Tự Chủ Dữ Liệu (GDPR Self-Service)'}
+                  </p>
+                  <p className="text-xs md:text-sm text-[#5e5374] dark:text-[#b4adc2] leading-relaxed">
+                    {lang === 'en'
+                      ? 'Inspect your personal reading records, clear reading archives immediately, or contact administration for permanent account deletion.'
+                      : 'Chủ động xem lại dữ liệu cá nhân, xóa toàn bộ lịch sử trải bài ngay lập tức hoặc gửi yêu cầu xóa vĩnh viễn tài khoản qua kênh hỗ trợ chính thức.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleGdprProtectedView('profile')}
+                    className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#e2d6bc] dark:border-white/15 bg-[#fbf9f4] dark:bg-white/5 hover:border-[#b45309] dark:hover:border-[#d4af5a] text-xs font-semibold text-[#1e1435] dark:text-[#f2ede4] transition-colors cursor-pointer"
+                  >
+                    <UserCheck className="w-4 h-4 text-[#b45309] dark:text-[#d4af5a]" />
+                    <span>
+                      {isLoggedIn
+                        ? (lang === 'en' ? 'Manage Profile' : 'Quản Lý Hồ Sơ')
+                        : (lang === 'en' ? 'Sign In to Manage Profile' : 'Đăng Nhập Để Quản Lý Hồ Sơ')}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleGdprProtectedView('history')}
+                    className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#e2d6bc] dark:border-white/15 bg-[#fbf9f4] dark:bg-white/5 hover:border-[#b45309] dark:hover:border-[#d4af5a] text-xs font-semibold text-[#1e1435] dark:text-[#f2ede4] transition-colors cursor-pointer"
+                  >
+                    <History className="w-4 h-4 text-[#b45309] dark:text-[#d4af5a]" />
+                    <span>{lang === 'en' ? 'Reading Archive & Erasure' : 'Kho Lịch Sử & Xóa Bản Ghi'}</span>
+                  </button>
+
+                  {onNavigateContact && (
+                    <button
+                      type="button"
+                      onClick={onNavigateContact}
+                      className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#b45309]/35 dark:border-[#d4af5a]/35 bg-[#b45309]/10 dark:bg-[#d4af5a]/10 hover:bg-[#b45309]/20 dark:hover:bg-[#d4af5a]/20 text-xs font-semibold text-[#b45309] dark:text-[#d4af5a] transition-colors cursor-pointer"
+                    >
+                      <MessageSquareWarning className="w-4 h-4" />
+                      <span>{lang === 'en' ? 'Request Erasure / Contact Support' : 'Yêu Cầu Xóa Dữ Liệu / Liên Hệ'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Document Footer CTA */}
+              <div className="pt-6 border-t border-[#e2d6bc] dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-xs text-[#5e5374] dark:text-[#b4adc2] text-center sm:text-left">
+                  <p className="font-semibold text-[#1e1435] dark:text-[#f2ede4]">
+                    {lang === 'en' ? 'Need help with policies or payments?' : 'Cần giải đáp quy chế hoặc đối soát giao dịch?'}
+                  </p>
+                  <p>
+                    {lang === 'en'
+                      ? 'Reach our team directly via the Home Contact & Disputes form.'
+                      : 'Gửi yêu cầu trực tiếp qua biểu mẫu Liên Hệ & Khiếu Nại tại Trang Chủ.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  {onNavigateContact && (
+                    <button
+                      type="button"
+                      onClick={onNavigateContact}
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#e2d6bc] dark:border-white/15 hover:border-[#b45309] dark:hover:border-[#d4af5a] text-[#1e1435] dark:text-[#f2ede4] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                    >
+                      {lang === 'en' ? 'Contact & Disputes' : 'Liên Hệ & Khiếu Nại'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onNavigateBack}
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] hover:opacity-90 font-bold text-xs sm:text-sm transition-opacity cursor-pointer"
+                  >
+                    {backLabel}
+                  </button>
+                </div>
+              </div>
             </div>
-
-            <button
-              onClick={onNavigateBack}
-              className="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-sm shadow-lg shadow-purple-500/25 transition-all active:scale-95 cursor-pointer"
-            >
-              {lang === 'en' ? 'Back to Readings' : 'Trở Về Trải Bài'}
-            </button>
-          </div>
-
-        </main>
+          )}
+        </section>
       </div>
 
-      {/* ── 4-Column Luxury Footer ── */}
+      {/* 4-Column Footer */}
       <Footer
         onNavigatePolicy={handleSelectTab}
-        onNavigateView={() => onNavigateBack()}
-        className="mt-16"
+        onNavigateView={(view) => {
+          if (view === 'landing') {
+            onNavigateBack();
+            return;
+          }
+          if (isLoggedIn) {
+            onNavigateView?.(view);
+          } else {
+            onOpenAuth?.();
+          }
+        }}
+        className="mt-12"
       />
     </div>
   );
 };
 
 export default PolicyPage;
-

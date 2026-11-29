@@ -118,7 +118,7 @@ export const SupportChatWidget: React.FC<SupportChatWidgetProps> = ({
   };
 
   return (
-    <div className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3 safe-bottom">
+    <div className="fixed bottom-[76px] md:bottom-6 right-3 sm:right-6 z-50 flex flex-col items-end gap-3 safe-bottom">
       {isOpen && (
         <div
           role="dialog"

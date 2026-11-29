@@ -10,7 +10,9 @@
 
 Hệ thống Agent Skills trong workspace `d:\ChatbotTarot` được thiết kế để chuẩn hóa kiến trúc kỹ thuật, UI/UX đa nền tảng, kiểm duyệt nội dung AI (LLM Guardrails) và quy trình kiểm toán bảo mật DevSecOps cho Tarot Talk (**FastAPI + SQLite 3 WAL + React 19 + TypeScript + Vite + Tailwind CSS v4 + Docker + Nginx + Expo React Native**).
 
-Trong đợt cập nhật ngày `2026-11-29`, hệ thống đã bổ sung thêm skill giao diện **`tarot-landing-pro`** và tiếp tục tìm kiếm, tải tạm vào `.tmp_safety_skills/`, thẩm định an toàn (chỉ giữ tài liệu Markdown thuần, loại bỏ hoàn toàn script lạ hay nội dung trùng lặp) để tích hợp **4 skill bảo mật AI từ GitHub** (`ai-safety-alignment`, `prompt-injection-defense`, `llm-security-audit`, `prompt-injection-mitigation`) cùng quy chuẩn trung tâm **`tarot-content-safety`**, nâng tổng số skill trong `.agent/skills/` lên **20 skills**.
+Trong đợt cập nhật tiếp theo ngày `2026-11-29`, hệ thống đã thẩm định và tích hợp thêm **4 skill GitHub chuyên về Pháp lý, GDPR, Bảng giá SaaS & Copywriting chuyển đổi** (`gdpr-compliant`, `legal-advisor`, `pricing-strategy`, `copywriting`) cùng skill quy chuẩn chuyên biệt **`tarot-policy-service-pro`** để chuẩn bị nâng cấp toàn bộ nhóm trang Chính sách & Dịch vụ Tarot Talk, nâng tổng số skill trong `.agent/skills/` lên **25 skills**.
+
+*(Trước đó đã bổ sung `tarot-landing-pro`, 4 skill AI Safety từ GitHub `ai-safety-alignment`, `prompt-injection-defense`, `llm-security-audit`, `prompt-injection-mitigation` cùng `tarot-content-safety` lên 20 skills).*
 
 ---
 
@@ -18,17 +20,18 @@ Trong đợt cập nhật ngày `2026-11-29`, hệ thống đã bổ sung thêm 
 
 | Repository GitHub | Nội Dung Nổi Bật | Kết Quả Chọn Lọc & Tích Hợp |
 |---|---|---|
-| `omer-metin/skills-for-antigravity` | Bộ skill theo cấu trúc `SKILL.md` + `references/` (`patterns.md`, `sharp_edges.md`, `validations.md`) | Đợt 1 tuyển chọn **`security-owasp`** và **`docker-containerization`**; đợt 2 tuyển chọn thêm **`ai-safety-alignment`**, **`prompt-injection-defense`** và **`llm-security-audit`** (chỉ sao chép `.md` thuần, chuẩn hóa YAML frontmatter). |
+| `omer-metin/skills-for-antigravity` | Bộ skill theo cấu trúc `SKILL.md` + `references/` (`patterns.md`, `sharp_edges.md`, `validations.md`) | Tuyển chọn **`security-owasp`**, **`docker-containerization`**, **`ai-safety-alignment`**, **`prompt-injection-defense`**, **`llm-security-audit`**, **`pricing-strategy`** và **`copywriting`** (chỉ sao chép `.md` thuần, chuẩn hóa YAML frontmatter). |
+| `github/awesome-copilot` | Bộ quy chuẩn kỹ thuật chuẩn Microsoft/CNIL về GDPR engineering | Tuyển chọn **`gdpr-compliant`** (quy chuẩn thu thập tối thiểu, DSAR export/delete, audit log & ẩn danh hóa PII). |
 | `RedHatProductSecurity/prodsec-skills` | Quy chuẩn bảo mật sản phẩm LLM (`prompt-injection-mitigation`, checklist OWASP LLM03–LLM10) | Tuyển chọn **`prompt-injection-mitigation`** vào `.agent/skills/`, chuẩn hóa YAML attribution cho Tarot Talk. |
-| `rmyndharis/antigravity-skills` | Thư viện skill Antigravity chuyên sâu về SAST, XSS, Secrets Management, Hardening | Tuyển chọn **`security-scanning-sast`** (kết hợp sink React XSS) và **`secrets-management`**, tinh gọn theo stack Python/React của dự án. |
+| `rmyndharis/antigravity-skills` | Thư viện skill Antigravity chuyên sâu về SAST, XSS, Secrets Management, Hardening & Legal | Tuyển chọn **`security-scanning-sast`**, **`secrets-management`** và **`legal-advisor`**, tinh gọn theo stack Python/React của dự án. |
 | `trailofbits/skills` | Quy chuẩn phân tích bảo mật chuyên sâu (`insecure-defaults`, `fallback-secrets.md`, static analysis) | Tích hợp các quy tắc phát hiện *fail-open auth* và *hardcoded fallback secrets* trực tiếp vào `security-scanning-sast` và `secrets-management`. |
 | `anthropics/skills` & `vercel-labs/agent-skills` | `frontend-design`, `web-design-guidelines`, `react-best-practices` (tải tại `.agent/ui-ux-skills/`) | Tham chiếu trực tiếp để chuẩn hóa skill **`tarot-landing-pro`** trong `.agent/skills/`. |
 
-> **Cam kết an toàn:** Toàn bộ repository tải tạm trong `.tmp_github_skills/` và `.tmp_safety_skills/` đều đã được rà soát thủ công (100% tài liệu cài vào `.agent/skills/` là file Markdown `.md`, bỏ qua mọi file ngoài `.md`) và đã xóa sạch thư mục tạm khỏi workspace.
+> **Cam kết an toàn:** Toàn bộ repository tải tạm trong `.tmp_github_skills/`, `.tmp_safety_skills/` và `.tmp_page_skills/` đều đã được rà soát thủ công (100% tài liệu cài vào `.agent/skills/` là file Markdown `.md`, bỏ qua mọi file ngoài `.md`) và đã xóa sạch thư mục tạm khỏi workspace.
 
 ---
 
-## 3. Danh Sách Kỹ Năng Đã Cài Đặt (20 Skills)
+## 3. Danh Sách Kỹ Năng Đã Cài Đặt (25 Skills)
 
 | STT | Tên Skill | Nhóm Chuyên Môn | Nguồn Gốc (Source) | Tài Nguyên Đính Kèm | Mục Đích Chính |
 |---|---|---|---|---|---|
@@ -52,6 +55,11 @@ Trong đợt cập nhật ngày `2026-11-29`, hệ thống đã bổ sung thêm 
 | 18 | **`llm-security-audit`** | **AI Safety / Audit** | `omer-metin/skills-for-antigravity` *(chuẩn hóa YAML)* | `SKILL.md` + `references/` (`patterns.md`, `sharp_edges.md`, `validations.md`) | Khung kiểm toán bảo mật LLM theo OWASP Top 10 for LLMs, threat modeling, red-teaming & NIST AI RMF |
 | 19 | **`prompt-injection-mitigation`** | **AI Safety / Mitigation** | `RedHatProductSecurity/prodsec-skills` *(chuẩn hóa YAML)* | `SKILL.md` | Giảm thiểu rủi ro injection qua API gateway rate limit, runtime guardrails, giới hạn quyền model & checklist LLM03–LLM10 |
 | 20 | **`tarot-content-safety`** | **AI Safety / Tarot Talk Core** | Workspace Custom *(chuẩn hóa Tarot Talk)* | `SKILL.md` | Quy chuẩn 7 nhóm rủi ro cần chặn, chống lách luật tiếng Việt (NFC/unaccent/allowlist), bảo vệ 4 điểm chạm (`/chat`, `/followup`, Landing Preview, `/public/support-chat`) & zero-billing trước khi gọi LLM |
+| 21 | **`gdpr-compliant`** | **Privacy & Compliance** | `github/awesome-copilot` *(chuẩn hóa Tarot Talk)* | `SKILL.md` | Quy chuẩn bảo vệ dữ liệu GDPR (Articles 5, 25, 32, 33, 35), data minimization, DSAR export/delete & audit log |
+| 22 | **`legal-advisor`** | **Legal & Policies** | `rmyndharis/antigravity-skills` *(chuẩn hóa Tarot Talk)* | `SKILL.md` | Soạn thảo Terms of Service, Privacy Policy, Disclaimer, Refund Policy và thông báo cookie/OAuth minh bạch |
+| 23 | **`pricing-strategy`** | **SaaS Monetization** | `omer-metin/skills-for-antigravity` *(chuẩn hóa Tarot Talk)* | `SKILL.md` | Thiết kế cấu trúc gói Năng Lượng/Token rõ giá trị, anchor gói khuyên dùng, giảm ma sát thanh toán VietQR |
+| 24 | **`copywriting`** | **Conversion Copy** | `omer-metin/skills-for-antigravity` *(chuẩn hóa Tarot Talk)* | `SKILL.md` | Microcopy minh bạch (What/Why/How), CTA thuyết phục không phóng đại và đồng bộ giọng văn thương hiệu |
+| 25 | **`tarot-policy-service-pro`** | **Policy & Service UX Core** | Workspace Custom *(chuẩn hóa Tarot Talk)* | `SKILL.md` | Quy chuẩn thiết kế nhóm trang Chính sách (`PolicyPage`, `PolicyModal`, `legalContent`) & Dịch vụ (`PaymentView`, `PackageCard`, `ProfileView`, `HistoryView`, `DailyCardView`) chuẩn Dual-Theme VI/EN |
 
 ---
 
@@ -76,16 +84,15 @@ Trong đợt cập nhật ngày `2026-11-29`, hệ thống đã bổ sung thêm 
 
 ## 5. Kết Quả Kiểm Chứng & Đồng Bộ (Validation)
 
-- **Kiểm tra YAML Frontmatter (`yaml.safe_load`):** `20/20` file `.agent/skills/*/SKILL.md` đạt chuẩn YAML hợp lệ (`YAML_ERRORS: []`), trường `name` khớp chính xác 100% với tên thư mục và có `description` đầy đủ.
-- **Kiểm tra Directory Junction (`.agents/skills/`):** Đồng bộ chính xác `20/20` thư mục skill (`MATCH_JUNCTION=True`).
-- **Dọn dẹp thư mục tạm:** Đã xóa hoàn toàn `.tmp_github_skills/` và `.tmp_safety_skills/` (`TMP_EXISTS=False`).
-- **Tuân thủ phạm vi (Giai đoạn 1 cài đặt AI Safety Skills):** Không thay đổi mã nguồn ứng dụng (`app/`, `frontend/`, `mobile/`, `tests/`) trong đợt cài đặt bộ skill AI Safety này.
+- **Kiểm tra YAML Frontmatter (`yaml.safe_load`):** `25/25` file `.agent/skills/*/SKILL.md` đạt chuẩn YAML hợp lệ (`BAD: []`), trường `name` khớp chính xác 100% với tên thư mục và có `description` đầy đủ.
+- **Kiểm tra Directory Junction (`.agents/skills/`):** Đồng bộ chính xác `25/25` thư mục skill (`JUNCTION: True`), không có tệp ngoài Markdown (`NON_MD: []`).
+- **Dọn dẹp thư mục tạm:** Đã xóa hoàn toàn `.tmp_github_skills/`, `.tmp_safety_skills/` và `.tmp_page_skills/` (`TMP_EXISTS=False`).
+- **Tuân thủ phạm vi (Giai đoạn cài đặt Skill & Lập kế hoạch):** Không chỉnh sửa mã nguồn ứng dụng (`app/`, `frontend/`, `mobile/`, `tests/`) trong đợt chuẩn hóa bộ skill Chính sách & Dịch vụ này.
 
 ---
 
 ## 6. Định Hướng Sử Dụng Tiếp Theo
 
-Khi bước vào **Giai đoạn 2 (Nâng cấp bộ lọc kiểm duyệt code thực tế)** hoặc kiểm toán bảo mật Web/LLM:
-1. Dùng `tarot-content-safety` kết hợp `prompt-injection-defense` và `ai-safety-alignment` để nâng cấp đồng bộ cơ chế anti-bypass tiếng Việt (unaccent, de-obfuscation, allowlist) tại `app/security/content_guard.py`, `app/routers/public.py` và `frontend/utils/questionGuard.ts`.
-2. Dùng `llm-security-audit` & `prompt-injection-mitigation` rà soát OWASP LLM Top 10 cho toàn bộ luồng gọi OpenAI/Gemini và kiểm thử hồi quy bằng `pytest tests/test_content_guard_and_prompt.py` + `tests/test_public_support_and_contact.py`.
-3. Dùng bộ 4 skill DevSecOps (`secrets-management`, `security-scanning-sast`, `security-owasp`, `docker-containerization`) trước khi deploy Production.
+1. **Nâng cấp Nhóm Trang Chính Sách (`PolicyPage`, `PolicyModal`, `legalContent`):** Áp dụng `tarot-policy-service-pro`, `gdpr-compliant` và `legal-advisor` để loại bỏ Double Header trong `App.tsx`, đồng bộ bảng màu Mystic Dark / Celestial Ivory, thêm khối TL;DR đầu trang, sửa slug TOC NFD cho tiếng Việt và cập nhật nội dung BYOK `sessionStorage` + AI Guardrails 7 nhóm.
+2. **Nâng cấp Nhóm Trang Dịch Vụ (`PaymentView`, `PackageCard`, `ProfileView`, `HistoryView`, `DailyCardView`):** Áp dụng `pricing-strategy`, `copywriting` và `tarot-policy-service-pro` để khắc phục lỗi tương phản Light Mode (`text-white` / `bg-white`), bổ sung song ngữ EN, nhãn gói khuyến dùng/số lượt trải bài ước tính, hiển thị số dư Token hiện tại và nút liên kết nhanh Chính sách Bảo mật / Hoàn Token / Xóa dữ liệu.
+3. **Kiểm Toán Bảo Mật & Triển Khai:** Trước khi đẩy production, chạy kiểm tra qua `tarot-content-safety`, `secrets-management`, `security-scanning-sast`, `security-owasp` và `pytest`.

@@ -169,20 +169,20 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
   const cleanCardName = cleanVietnameseText(reading?.card_name || '');
 
   return (
-    <div className="flex-1 flex flex-col h-full w-full overflow-y-auto px-4 pt-6 pb-28 md:py-10 bg-gradient-to-b from-[#090614] via-[#0d091e] to-[#05040a] text-stone-100 items-center">
-      {/* Background stardust glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+    <div className="relative flex-1 flex flex-col h-full w-full overflow-y-auto overflow-x-hidden px-4 pt-6 pb-28 md:py-10 bg-[#f8f6f0] dark:bg-[#07060d] text-[#1e1435] dark:text-[#f2ede4] items-center transition-colors duration-300">
+      {/* Background subtle celestial glow */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] bg-[#b45309]/10 dark:bg-[#d4af5a]/10 rounded-full blur-[130px] pointer-events-none" />
 
       {/* Header Title Section */}
       <div className="text-center max-w-xl mx-auto mb-6 md:mb-8 z-10 shrink-0">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
-          <Sun className="w-4 h-4 text-amber-400 animate-spin-slow" />
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#b45309]/10 dark:bg-[#d4af5a]/10 border border-[#b45309]/30 dark:border-[#d4af5a]/30 text-[#b45309] dark:text-[#d4af5a] text-xs font-bold uppercase tracking-wider mb-3">
+          <Sun className="w-4 h-4 animate-spin-slow" />
           {isEn ? 'Daily Oracle • 100% Free' : 'Quẻ Ngày Mới • Miễn Phí 100%'}
         </div>
-        <h1 className="text-2xl md:text-4xl font-serif font-bold text-white tracking-wide mb-2">
+        <h1 className="text-2xl md:text-4xl font-serif font-bold text-[#1e1435] dark:text-[#f2ede4] tracking-wide mb-2">
           {isEn ? 'Daily Guidance Card' : 'Thông Điệp Vũ Trụ Hôm Nay'}
         </h1>
-        <p className="text-xs md:text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
+        <p className="text-xs md:text-sm text-[#5e5374] dark:text-[#b4adc2] max-w-md mx-auto leading-relaxed">
           {isEn
             ? 'Each dawn, draw one sacred card to align your intentions, awaken intuition, and receive celestial wisdom.'
             : 'Mỗi sớm mai thức giấc, hãy rút một lá bài định mệnh để định hướng tâm thức, khai mở trực giác và đón nhận phúc lành.'}
@@ -190,8 +190,8 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
       </div>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center p-16 gap-3 text-stone-400">
-          <RefreshCw className="w-8 h-8 animate-spin text-amber-400" />
+        <div className="flex flex-col items-center justify-center p-16 gap-3 text-[#5e5374] dark:text-[#b4adc2]">
+          <RefreshCw className="w-8 h-8 animate-spin text-[#b45309] dark:text-[#d4af5a]" />
           <p className="text-xs">{isEn ? 'Reading cosmic alignment...' : 'Đang kết nối năng lượng vũ trụ...'}</p>
         </div>
       ) : (
@@ -214,28 +214,28 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
               >
                 {/* CARD BACK (Unflipped) */}
                 <div
-                  className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-indigo-950 via-purple-950 to-stone-950 border-2 border-amber-500/50 p-3 shadow-2xl flex flex-col items-center justify-center text-center overflow-hidden group"
+                  className="absolute inset-0 w-full h-full rounded-3xl bg-gradient-to-br from-indigo-950 via-[#1b1534] to-[#07060d] border-2 border-[#d4af5a]/55 p-3 shadow-2xl flex flex-col items-center justify-center text-center overflow-hidden group"
                   style={{
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
                   }}
                 >
                   {/* Outer ornamental frame */}
-                  <div className="absolute inset-2 border border-amber-400/30 rounded-2xl pointer-events-none" />
-                  <div className="w-24 h-24 rounded-full bg-purple-900/40 border border-amber-400/40 flex items-center justify-center mb-4 shadow-inner group-hover:scale-110 transition-transform">
-                    <Sparkles className="w-10 h-10 text-amber-300 animate-pulse" />
+                  <div className="absolute inset-2 border border-[#d4af5a]/30 rounded-2xl pointer-events-none" />
+                  <div className="w-24 h-24 rounded-full bg-[#d4af5a]/10 border border-[#d4af5a]/40 flex items-center justify-center mb-4 shadow-inner group-hover:scale-110 transition-transform">
+                    <Sparkles className="w-10 h-10 text-[#d4af5a] animate-pulse" />
                   </div>
-                  <h3 className="font-serif font-bold text-amber-200 text-lg uppercase tracking-widest mb-1">
+                  <h3 className="font-serif font-bold text-[#f2ede4] text-lg uppercase tracking-widest mb-1">
                     TAROT TALK
                   </h3>
-                  <p className="text-[11px] text-purple-300 font-mono tracking-wider">
+                  <p className="text-[11px] text-[#d4af5a] font-mono tracking-wider">
                     {isEn ? 'TAP TO REVEAL' : 'CHẠM ĐỂ MỞ QUẺ'}
                   </p>
                 </div>
 
                 {/* CARD FRONT (Flipped / Revealed) */}
                 <div
-                  className="absolute inset-0 w-full h-full rounded-3xl bg-black border-2 border-amber-500/60 p-2 shadow-2xl overflow-hidden flex flex-col items-center"
+                  className="absolute inset-0 w-full h-full rounded-3xl bg-black border-2 border-[#d4af5a]/65 p-2 shadow-2xl overflow-hidden flex flex-col items-center"
                   style={{
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
@@ -249,7 +249,6 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
                     eager
                     className="w-full h-full rounded-2xl"
                   />
-                  {/* Subtle golden glare */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none rounded-2xl z-20" />
                   <div className="absolute bottom-4 text-center px-2 z-30">
                     <span className="font-serif font-bold text-white text-sm md:text-base drop-shadow-md tracking-wider">
@@ -267,7 +266,7 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
                   type="button"
                   onClick={handleDrawCard}
                   disabled={isDrawing}
-                  className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-black font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-900/40 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[48px] px-6 py-3 rounded-2xl bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] hover:opacity-90 font-bold text-xs uppercase tracking-wider shadow-lg transition-opacity flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   {isDrawing
@@ -278,20 +277,20 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsStoryModalOpen(true)}
-                  className="px-6 py-3 rounded-2xl bg-purple-900/80 hover:bg-purple-800 text-white font-bold text-xs uppercase tracking-wider border border-purple-700/60 shadow-lg shadow-purple-950/50 transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
+                  className="min-h-[48px] px-6 py-3 rounded-2xl bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] hover:opacity-90 font-bold text-xs uppercase tracking-wider shadow-md transition-opacity flex items-center gap-2 cursor-pointer"
                 >
-                  <Share2 className="w-4 h-4 text-amber-300" />
+                  <Share2 className="w-4 h-4" />
                   {isEn ? 'Export 9:16 Story Card' : 'Xuất Thẻ Story 9:16'}
                 </button>
               )}
 
               {/* Countdown Timer to next draw */}
               {hasDrawnToday && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-900/80 border border-stone-800 text-[11px] text-stone-400 font-mono">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#fbf9f4] dark:bg-[#0e0c18] border border-[#e2d6bc] dark:border-white/10 text-xs text-[#5e5374] dark:text-[#b4adc2] font-mono">
+                  <Clock className="w-3.5 h-3.5 text-[#b45309] dark:text-[#d4af5a]" />
                   <span>
                     {isEn ? 'Next draw in:' : 'Lượt rút mới sau:'}{' '}
-                    <b className="text-amber-300">{formatCountdown(countdownSeconds)}</b>
+                    <b className="text-[#b45309] dark:text-[#d4af5a]">{formatCountdown(countdownSeconds)}</b>
                   </span>
                 </div>
               )}
@@ -300,34 +299,34 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
 
           {/* Reading Details & Do's / Don'ts Section */}
           {hasDrawnToday && reading && (
-            <div className="flex-1 max-w-xl bg-stone-900/70 border border-purple-800/40 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-right-4 duration-500 space-y-5">
+            <div className="flex-1 min-w-0 max-w-xl w-full bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 border border-[#e2d6bc] dark:border-[#d4af5a]/25 rounded-3xl p-6 md:p-8 shadow-sm space-y-5">
               {/* Energy Title */}
               <div>
-                <span className="text-xs font-mono text-purple-300 uppercase tracking-widest block mb-1">
-                  ✦ {isEn ? 'Daily Energy Signature' : 'Năng Lượng Chủ Đạo Hôm Nay'}
+                <span className="text-xs font-bold text-[#b45309] dark:text-[#d4af5a] uppercase tracking-widest block mb-1">
+                  {isEn ? 'Daily Energy Signature' : 'Năng Lượng Chủ Đạo Hôm Nay'}
                 </span>
-                <h2 className="text-xl md:text-2xl font-serif font-bold text-amber-300 leading-snug">
+                <h2 className="text-xl md:text-2xl font-serif font-bold text-[#1e1435] dark:text-[#f2ede4] leading-snug">
                   {cleanTitle}
                 </h2>
               </div>
 
               {/* Celestial Message */}
-              <div className="text-xs md:text-sm text-stone-200 leading-relaxed space-y-2 whitespace-pre-line border-y border-purple-900/30 py-4 font-sans">
+              <div className="text-xs sm:text-sm text-[#3b2f4a] dark:text-[#d6d0e0] leading-relaxed space-y-2 whitespace-pre-line border-y border-[#e2d6bc]/80 dark:border-white/10 py-4 font-sans">
                 {cleanMessage}
               </div>
 
               {/* Do's and Don'ts Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 {/* Do's */}
-                <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-900/40 space-y-2">
-                  <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs uppercase tracking-wider">
-                    <CheckCircle2 className="w-4 h-4" />
+                <div className="p-4 rounded-2xl bg-emerald-500/[0.08] border border-emerald-600/25 dark:border-emerald-500/30 space-y-2">
+                  <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{isEn ? "Today's Do's" : 'Nên Thực Hiện'}</span>
                   </div>
-                  <ul className="text-xs text-stone-300 space-y-1.5">
+                  <ul className="text-xs text-[#1e1435] dark:text-[#d6d0e0] space-y-1.5">
                     {cleanDos.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-1.5 leading-snug">
-                        <span className="text-emerald-400 font-bold shrink-0">•</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -335,15 +334,15 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
                 </div>
 
                 {/* Don'ts */}
-                <div className="p-4 rounded-2xl bg-rose-950/30 border border-rose-900/40 space-y-2">
-                  <div className="flex items-center gap-1.5 text-rose-400 font-bold text-xs uppercase tracking-wider">
-                    <XCircle className="w-4 h-4" />
+                <div className="p-4 rounded-2xl bg-rose-500/[0.08] border border-rose-600/25 dark:border-rose-500/30 space-y-2">
+                  <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">
+                    <XCircle className="w-4 h-4 shrink-0" />
                     <span>{isEn ? "Today's Don'ts" : 'Nên Tránh'}</span>
                   </div>
-                  <ul className="text-xs text-stone-300 space-y-1.5">
+                  <ul className="text-xs text-[#1e1435] dark:text-[#d6d0e0] space-y-1.5">
                     {cleanDonts.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-1.5 leading-snug">
-                        <span className="text-rose-400 font-bold shrink-0">•</span>
+                        <span className="text-rose-600 dark:text-rose-400 font-bold shrink-0">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -366,7 +365,7 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
                       window.dispatchEvent(new CustomEvent('tarot:new-reading'));
                       onNavigateHome();
                     }}
-                    className="text-xs text-purple-300 hover:text-white flex items-center gap-1.5 transition-colors font-bold cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl border border-[#b45309]/30 dark:border-[#d4af5a]/30 bg-[#b45309]/10 dark:bg-[#d4af5a]/10 hover:bg-[#b45309]/20 dark:hover:bg-[#d4af5a]/20 text-xs text-[#b45309] dark:text-[#d4af5a] flex items-center gap-1.5 transition-colors font-bold cursor-pointer"
                   >
                     <span>{isEn ? 'Perform a 3-Card Reading' : 'Trải bài chuyên sâu 3 lá'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
