@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { User, View, ChatMessage, TarotCard } from './types';
 import { api, API_ROOT } from './api';
 import Sidebar from './components/Sidebar';
@@ -26,10 +26,30 @@ import { Menu } from 'lucide-react';
 
 import ErrorBoundary from './components/ErrorBoundary';
 
+const LandingDemoView = React.lazy(() =>
+  import('./components/landing/LandingDemoView').then((m) => ({ default: m.LandingDemoView }))
+);
+
 const AppContent: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [currentView, setCurrentView] = useState<View>(() => {
-    return (localStorage.getItem('current_view') as View) || 'chat';
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash;
+      if (hash === '#/chat' || hash === '#/reading') {
+        return 'chat';
+      }
+      if (hash === '#/daily') {
+        return 'daily';
+      }
+      if (
+        hash === '#/landing' ||
+        hash === '#/' ||
+        new URLSearchParams(window.location.search).get('demo') === 'landing'
+      ) {
+        return 'landing';
+      }
+    }
+    return (localStorage.getItem('tarot_active_view_v2') as View) || 'landing';
   });
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [tarotDeck, setTarotDeck] = useState<any[]>([]);
@@ -50,7 +70,7 @@ const AppContent: React.FC = () => {
   };
 
   const handleBackFromPolicy = () => {
-    setCurrentView('chat');
+    setCurrentView(user ? 'chat' : 'landing');
     if (window.location.hash.startsWith('#/policy')) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -61,10 +81,26 @@ const AppContent: React.FC = () => {
     setIsPolicyModalOpen(true);
   };
 
-  // Deep linking: Listen to hash changes for standalone policy routing (#/policy/:slug)
+  // Deep linking: Listen to hash changes for standalone policy, reading, or landing routing
   useEffect(() => {
     const handleHashRoute = () => {
       const hash = window.location.hash;
+      if (hash === '#/chat' || hash === '#/reading') {
+        setCurrentView('chat');
+        return;
+      }
+      if (hash === '#/daily') {
+        setCurrentView('daily');
+        return;
+      }
+      if (
+        hash === '#/landing' ||
+        hash === '#/' ||
+        new URLSearchParams(window.location.search).get('demo') === 'landing'
+      ) {
+        setCurrentView('landing');
+        return;
+      }
       const match = hash.match(/^#\/policy\/(.+)$/);
       if (match) {
         const slug = match[1];
@@ -103,10 +139,10 @@ const AppContent: React.FC = () => {
     }
   };
 
-  // Lưu view khi thay đổi & reset backdrop ngoài màn hình Trải Bài
+  // Lưu view khi thay đổi & reset backdrop ngoài màn hình Trải Bài / Landing
   useEffect(() => {
-    localStorage.setItem('current_view', currentView);
-    if (currentView !== 'chat') {
+    localStorage.setItem('tarot_active_view_v2', currentView);
+    if (currentView !== 'chat' && currentView !== 'landing') {
       setActiveBackdropCard(null);
     }
   }, [currentView]);
@@ -192,7 +228,7 @@ const AppContent: React.FC = () => {
     sessionStorage.removeItem('tarot_current_reading');
     setUser(null);
     setActiveBackdropCard(null);
-    setCurrentView('chat');
+    setCurrentView('landing');
   };
 
   const handleLoginSuccess = (userData: User, token: string) => {
@@ -225,8 +261,9 @@ const AppContent: React.FC = () => {
   return (
     <div className="flex flex-col h-[100dvh] ambient-mesh-bg text-[#1e1435] dark:text-gray-100 overflow-hidden transition-colors duration-300 relative">
       <AmbientCardBackdrop
-        activeCard={currentView === 'chat' ? activeBackdropCard : null}
-        isRevealed={currentView === 'chat' && Boolean(activeBackdropCard)}
+        activeCard={currentView === 'chat' || currentView === 'landing' ? activeBackdropCard : null}
+        isRevealed={(currentView === 'chat' || currentView === 'landing') && Boolean(activeBackdropCard)}
+        variant={currentView === 'landing' ? 'landing' : 'reading'}
       />
       <Toaster position="top-right" />
       {/* Sidebar - Collapsible Off-Canvas Drawer */}
@@ -255,8 +292,8 @@ const AppContent: React.FC = () => {
 
       {/* Main Content Area (Full Viewport Height) */}
       <main className="flex-1 min-w-0 flex flex-col relative z-10 overflow-hidden bg-transparent">
-        {/* Compact Drawer Trigger Bar when viewing sub-pages outside ChatView */}
-        {currentView !== 'chat' && (
+        {/* Compact Drawer Trigger Bar when viewing sub-pages outside ChatView and LandingDemoView */}
+        {currentView !== 'chat' && currentView !== 'landing' && (
           <div className="shrink-0 min-h-13 pt-[max(env(safe-area-inset-top),0.4rem)] pb-1.5 px-3 sm:px-6 border-b border-black/10 dark:border-white/10 bg-[#faf7f0]/90 dark:bg-[#0d0d16]/90 backdrop-blur-md flex items-center justify-between gap-2 z-30">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -299,10 +336,29 @@ const AppContent: React.FC = () => {
         )}
 
         <ErrorBoundary>
-          {!user && currentView !== 'chat' && currentView !== 'policy' && currentView !== 'daily' ? (
+          {!user && currentView !== 'chat' && currentView !== 'policy' && currentView !== 'daily' && currentView !== 'landing' ? (
              <AuthView onSuccess={handleLoginSuccess} onOpenPolicy={handleNavigatePolicy} />
           ) : (
             <>
+              {currentView === 'landing' && (
+                <Suspense
+                  fallback={
+                    <div className="flex-1 flex items-center justify-center bg-transparent">
+                      <div className="w-10 h-10 border-2 border-[#d4af5a] border-t-transparent rounded-full animate-spin" />
+                    </div>
+                  }
+                >
+                  <LandingDemoView
+                    user={user}
+                    siteConfig={siteConfig}
+                    onNavigateView={setCurrentView}
+                    onOpenDrawer={() => setIsDrawerOpen(true)}
+                    onOpenAuth={() => setIsAuthModalOpen(true)}
+                    onOpenPolicy={handleNavigatePolicy}
+                    onActiveCardChange={setActiveBackdropCard}
+                  />
+                </Suspense>
+              )}
               {currentView === 'chat' && (
                 <ChatView 
                   user={user} 

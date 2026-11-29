@@ -482,3 +482,136 @@ html.light ::-webkit-scrollbar-track {
 .animate-star-twinkle {
     animation: starTwinkle infinite ease-in-out;
 }
+
+/* Landing Demo GPU Choreography (only transform & opacity) */
+@keyframes landingFloatSlow {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-11deg);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) rotate(-9deg);
+    }
+}
+
+@keyframes landingFloatSlowRight {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(11deg);
+    }
+    50% {
+        transform: translate3d(0, -12px, 0) rotate(13deg);
+    }
+}
+
+@keyframes landingFloatCenter {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -8px, 0);
+    }
+}
+
+@keyframes landingOrbitalSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes landingPanelPop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes landingShimmerSweep {
+    0% {
+        transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+        transform: translateX(220%) skewX(-18deg);
+    }
+}
+
+.landing-float-left {
+    animation: landingFloatSlow 6.5s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-float-right {
+    animation: landingFloatSlowRight 7.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-float-center {
+    animation: landingFloatCenter 5.8s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-orbit-spin {
+    animation: landingOrbitalSpin 52s linear infinite;
+    will-change: transform;
+}
+
+@keyframes landingAuroraDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(28px, -22px, 0) scale(1.07);
+    }
+}
+
+.landing-aurora-drift {
+    animation: landingAuroraDrift 24s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-aurora-drift-reverse {
+    animation: landingAuroraDrift 30s ease-in-out infinite reverse;
+    will-change: transform;
+}
+
+.landing-panel-pop {
+    animation: landingPanelPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.landing-btn-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    animation: landingShimmerSweep 3.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.landing-reveal {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-float-left,
+    .landing-float-right,
+    .landing-float-center,
+    .landing-orbit-spin,
+    .landing-aurora-drift,
+    .landing-aurora-drift-reverse,
+    .landing-btn-shimmer::after,
+    .landing-panel-pop {
+        animation: none !important;
+    }
+    .landing-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

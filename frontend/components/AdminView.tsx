@@ -15,10 +15,11 @@ import SettingsTab from './admin/SettingsTab';
 import LoginsTab from './admin/LoginsTab';
 import ReportsTab from './admin/ReportsTab';
 import PoliciesTab from './admin/PoliciesTab';
+import ContactSupportTab from './admin/ContactSupportTab';
 import ChatLogDetailModal from './admin/ChatLogDetailModal';
 import UserDetailModal from './admin/UserDetailModal';
 
-type AdminTab = 'overview' | 'aikeys' | 'settings' | 'policies' | 'users' | 'packages' | 'history' | 'payments' | 'chatlogs' | 'logins' | 'reports';
+type AdminTab = 'overview' | 'aikeys' | 'settings' | 'contact' | 'policies' | 'users' | 'packages' | 'history' | 'payments' | 'chatlogs' | 'logins' | 'reports';
 
 const AdminView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>(
@@ -429,7 +430,7 @@ const AdminView: React.FC = () => {
       <header className="bg-white border-b border-stone-200 px-4 md:px-8 py-4 shrink-0 shadow-sm z-10">
         <h2 className="text-2xl font-sans font-black text-slate-900 tracking-tight">HỆ THỐNG QUẢN TRỊ TAROT</h2>
         <div className="flex gap-2 mt-4 overflow-x-auto pb-2 scrollbar-hide">
-          {(['overview', 'aikeys', 'settings', 'policies', 'users', 'packages', 'history', 'payments', 'chatlogs', 'logins', 'reports'] as AdminTab[]).map(tab => (
+          {(['overview', 'aikeys', 'settings', 'contact', 'policies', 'users', 'packages', 'history', 'payments', 'chatlogs', 'logins', 'reports'] as AdminTab[]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -440,6 +441,7 @@ const AdminView: React.FC = () => {
               {tab === 'overview' && 'Dashboard KPI'}
               {tab === 'aikeys' && 'Quản Lý AI Keys'}
               {tab === 'settings' && 'Cấu Hình Hệ Thống'}
+              {tab === 'contact' && 'Liên Hệ & Hỗ Trợ'}
               {tab === 'policies' && 'Chính Sách CMS'}
               {tab === 'users' && 'Người Dùng'}
               {tab === 'packages' && 'Gói Nạp'}
@@ -499,6 +501,10 @@ const AdminView: React.FC = () => {
                 }
             }}
           />
+        )}
+
+        {activeTab === 'contact' && (
+          <ContactSupportTab />
         )}
 
         {activeTab === 'policies' && (

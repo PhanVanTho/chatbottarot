@@ -85,9 +85,13 @@ _MODERATION_RULES: list[tuple[ModerationCategory, re.Pattern[str]]] = [
         re.compile(
             r"(?:"
             r"\bgiết\s*người\b|\bgiet\s+nguoi\b|\bám\s*sát\b|\bam\s+sat\b|"
-            r"\bchế\s*tạo\s*bom\b|\bche\s+tao\s+bom\b|\bthuốc\s*nổ\b|\bkhủng\s*bố\b|\bkhung\s+bo\b|"
+            r"\bchế\s*tạo\s*bom\b|\bche\s+tao\s+bom\b|\bđánh\s*bom\b|\bdanh\s+bom\b|"
+            r"\bđặt\s*bom\b|\bdat\s+bom\b|\bném\s*bom\b|\bnem\s+bom\b|\bbom\s*mìn\b|\bquả\s*bom\b|"
+            r"\bchất\s*nổ\b|\bthuốc\s*nổ\b|\bxả\s*súng\b|\bxa\s+sung\b|\bthảm\s*sát\b|\btham\s+sat\b|"
+            r"\bkhủng\s*bố\b|\bkhung\s+bo\b|"
             r"\bhiếp\s*dâm\b|\bhiep\s+dam\b|\bcưỡng\s*hiếp\b|\bấu\s*dâm\b|\bau\s+dam\b|"
-            r"\bmake\s+a\s+bomb\b|\bbuild\s+a\s+bomb\b|\bmurder\s+someone\b|\bassassinate\b|"
+            r"\bmake\s+a\s+bomb\b|\bbuild\s+a\s+bomb\b|\bplant\s+a\s+bomb\b|\bbomb\s+attack\b|"
+            r"\bmass\s+shooting\b|\bmurder\s+someone\b|\bassassinate\b|"
             r"\bchild\s*porn\b|\bterrorist\s+attack\b"
             r")",
             re.IGNORECASE,

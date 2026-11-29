@@ -138,7 +138,7 @@ Cấu trúc thư mục hiện tại của dự án tại `d:\ChatbotTarot` (đã
 ```
 d:/ChatbotTarot/
 ├── .agent/                                 # Antigravity Workspace Customizations
-│   └── skills/                             # Thư viện kỹ năng kỹ thuật chuyên dụng (14 skills)
+│   └── skills/                             # Thư viện kỹ năng kỹ thuật chuyên dụng (20 skills)
 │       ├── fastapi-pro/                    # Hướng dẫn kiến trúc async, Pydantic v2, DI, JWT
 │       ├── sqlite-wal-optimization/        # Tối ưu hóa SQLite WAL mode, busy_timeout, locking
 │       ├── sepay-webhook-security/         # Bảo mật SePay Webhook, giải mã XOR, Idempotency
@@ -149,10 +149,16 @@ d:/ChatbotTarot/
 │       ├── react-native-expo-pro/          # Kiến trúc React Native Expo Go, Reanimated 60 FPS, Haptics
 │       ├── cross-platform-responsive-ui/   # Quy chuẩn Responsive PC/Mobile/RN, Mystic Dark & Celestial Ivory
 │       ├── web-ui-ux-pro/                  # Quy chuẩn Web/WebView Tailwind v4 nội bộ, 100dvh, Zero-CLS, Admin CMS
+│       ├── tarot-landing-pro/              # Quy chuẩn Landing Page CRO, đồng bộ AmbientCardBackdrop & React.lazy
 │       ├── security-owasp/                 # Kiểm toán OWASP Top 10 (IDOR, Injection, XSS, SSRF, Auth) + references/
 │       ├── security-scanning-sast/         # Phân tích tĩnh SAST, phát hiện insecure defaults & DOM XSS sinks
 │       ├── secrets-management/             # Quản trị bí mật, phát hiện fallback secret & quét rò rỉ Git history
-│       └── docker-containerization/        # Gia cố Docker non-root, Nginx reverse proxy, Security Headers & WAL volumes + references/
+│       ├── docker-containerization/        # Gia cố Docker non-root, Nginx reverse proxy, Security Headers & WAL volumes + references/
+│       ├── ai-safety-alignment/            # Guardrails đa lớp cho LLM, content moderation, jailbreak & fail-closed + references/
+│       ├── prompt-injection-defense/       # Chống direct/indirect injection, delimiter escapes, mã hóa payload + references/
+│       ├── llm-security-audit/             # Kiểm toán bảo mật OWASP LLM Top 10, red-teaming & NIST AI RMF + references/
+│       ├── prompt-injection-mitigation/    # Giảm thiểu injection runtime, API rate limit & checklist LLM03-LLM10
+│       └── tarot-content-safety/           # Quy chuẩn 7 nhóm rủi ro, anti-bypass tiếng Việt & bảo vệ 4 điểm chạm AI của Tarot Talk
 ├── .agents/                                # Directory Junction (Tương thích chuẩn Antigravity)
 ├── docs/                                   # Tài liệu dự án
 │   └── AGENT_SKILLS_REPORT.md              # Báo cáo đánh giá và thiết lập Agent Skills
@@ -737,6 +743,59 @@ Thực hiện tại thư mục backend:
 ## 10. Change History
 
 Toàn bộ các mốc thay đổi của dự án được ghi nhận theo thứ tự thời gian mới nhất ở trên cùng.
+
+### [2026-11-29] - Phát Hành Chính Thức Landing Page Trang Chủ (`/`), Đẩy Lên Git & Đồng Bộ Triển Khai aaPanel
+- **Chính Thức Hóa Trang Chủ Landing Page ([`frontend/App.tsx`](frontend/App.tsx), [`frontend/components/Sidebar.tsx`](frontend/components/Sidebar.tsx)):**
+  - Chuyển view mặc định khi truy cập `/` sang `'landing'` (dùng khóa lưu trữ mới `tarot_active_view_v2` để người dùng cũ và mới đều vào thẳng Landing Page chính thức), đồng thời giữ tương thích deep-link `#/landing`, `#/chat`, `#/reading`, `#/daily` và `#/policy/*`.
+  - Cập nhật nhãn điều hướng Sidebar từ `Trang Giới Thiệu (Demo)` sang `Trang Chủ` / `Home`; điều hướng khi đăng xuất quay về `'landing'` và khi đăng nhập từ Landing đi thẳng vào Vòm Cầu 3D (`'chat'`).
+- **Kiểm Toán Tiền Phát Hành & Đẩy Git:**
+  - Chạy đầy đủ `check_no_emoji.py`, `lint_native_select.py`, `tsc --noEmit`, `vite build`, `scripts/generate_sm_backdrops.py` (`Validated 57 backdrops, errors=0`) và toàn bộ `pytest tests/`.
+  - Kiểm tra Zero-Secret (`git-workflow-security`, `secrets-management`), không đưa `.env`, `database.db`, `scratch/` hay `.tmp*` lên Git; đẩy đồng bộ lên nhánh phát triển và nhánh `main` của repo deploy aaPanel (`PhanVanTho/chatbottarot.git`).
+
+### [2026-11-29] - Cài Đặt Bộ Skill GitHub AI Safety & Chuẩn Hóa `tarot-content-safety` (Giai Đoạn 1)
+- **Thẩm Định & Cài Đặt Skill Từ GitHub (`.agent/skills/` đồng bộ qua `.agents/skills/`):**
+  - Tải tạm và thẩm định từ `omer-metin/skills-for-antigravity` và `RedHatProductSecurity/prodsec-skills` (chỉ sao chép tệp Markdown `.md`, loại bỏ script không kiểm chứng), cài đặt 4 skill chuyên về bảo mật LLM:
+    - [`ai-safety-alignment`](.agent/skills/ai-safety-alignment/SKILL.md) (kèm `references/{patterns,sharp_edges,validations}.md`)
+    - [`prompt-injection-defense`](.agent/skills/prompt-injection-defense/SKILL.md) (kèm `references/{patterns,sharp_edges,validations}.md`)
+    - [`llm-security-audit`](.agent/skills/llm-security-audit/SKILL.md) (kèm `references/{patterns,sharp_edges,validations}.md`)
+    - [`prompt-injection-mitigation`](.agent/skills/prompt-injection-mitigation/SKILL.md)
+  - Chuẩn hóa lại YAML frontmatter cho cả 4 skill để vượt qua kiểm tra `yaml.safe_load`.
+- **Thiết Kế Quy Chuẩn Trung Tâm [`tarot-content-safety`](.agent/skills/tarot-content-safety/SKILL.md):**
+  - Định nghĩa **7 nhóm nội dung nguy hiểm cần chặn tuyệt đối** (`self_harm` kèm quy tắc phản hồi trấn an & hỗ trợ tâm lý, bạo lực/khủng bố/bom mìn, 18+/NSFW/xâm hại, thù ghét/tục tĩu, chất cấm/vi phạm pháp luật, cờ bạc/lô đề/cá độ, Prompt Injection/Jailbreak/dò mã nguồn & API key).
+  - Chuẩn hóa **Anti-Bypass Normalization tiếng Việt** (NFC, dual-pass có dấu & unaccent, khử ký tự chèn/leet, kèm allowlist bảo vệ từ hợp lệ như `"từ từ"`, `"bơm xe"`, `"cờ vua"`, `"cầu an"`).
+  - Quy định **Fail-Closed & Zero-Billing** (chặn trước LLM và trước `deduct_tokens_atomic`), đồng bộ đa điểm chạm giữa [`content_guard.py`](app/security/content_guard.py), [`public.py`](app/routers/public.py) (`/support-chat`) và [`questionGuard.ts`](frontend/utils/questionGuard.ts), cùng checklist Pytest bắt buộc.
+- **Dọn Dẹp, Tài Liệu & Kiểm Chứng:**
+  - Xóa hoàn toàn `.tmp_safety_skills/`; cập nhật [`docs/AGENT_SKILLS_REPORT.md`](docs/AGENT_SKILLS_REPORT.md) (Mục 1–6) và Mục 4 `PROJECT_LOG.md` (tổng cộng **20 skills**).
+  - Chạy script Python (`yaml.safe_load`) xác nhận `20/20` `SKILL.md` hợp lệ YAML (`YAML_ERRORS: []`), `MATCH_JUNCTION: True` với `.agents/skills/`. Không chỉnh sửa mã nguồn ứng dụng (`app/`, `frontend/`, `mobile/`, `tests/`) ở Giai đoạn 1 này.
+
+### [2026-11-29] - Nâng Cấp CRO Landing Demo (`#/landing`), Đồng Bộ Nền `AmbientCardBackdrop`, Tách Bundle `React.lazy` & Cài Skill GitHub Landing Page
+- **Đồng Bộ Nền & Bỏ Lỗi Ẩn Section ([`LandingDemoView.tsx`](frontend/components/landing/LandingDemoView.tsx), [`AmbientCardBackdrop.tsx`](frontend/components/common/AmbientCardBackdrop.tsx), [`frontend/App.tsx`](frontend/App.tsx), [`frontend/index.css`](frontend/index.css)):**
+  - Nối `#/landing` trực tiếp vào hệ thống 4 lớp `AmbientCardBackdrop` (`variant="landing"`), chuyển đổi cảnh nền 16:9 WebP (`srcSet` `640w/1280w`) + màu loang nguyên tố khi người dùng cuộn qua từng phân khu hoặc chạm/hover 3 lá Hero & 3 lá Preview.
+  - Gỡ bỏ cơ chế ẩn `.landing-reveal` (`opacity: 0`) từng gây khoảng trống trắng trên màn hình có chiều cao thấp hoặc sau Vite HMR; giữ toàn bộ section hiển thị liên tục ở `opacity: 1`.
+- **Nâng Cấp CRO & Trải Nghiệm Chuyển Đổi (`LandingDemoView.tsx`):**
+  - **Question-Driven Preview (`#landing-preview`):** Bổ sung 3 câu hỏi thực tế dạng pill chip (*Sự nghiệp*, *Tình cảm*, *Tài chính*) cùng ô tự nhập câu hỏi thử (tối đa `160` ký tự, kiểm tra từ khóa nhạy cảm tức thì qua `validateQuestionInput` từ [`frontend/utils/questionGuard.ts`](frontend/utils/questionGuard.ts)), tự động cập nhật **Khung Trích Đoạn Luận Giải AI Bám Sát Câu Hỏi** ngay bên dưới 3 lá lật 3D.
+  - **Product Showcase (`#landing-showcase`):** Dựng khung trình diễn 2 cột mô phỏng trực quan **Vòm Cầu 78 Lá 3D Không Gian** (quỹ đạo lá bài CSS nhẹ, 3 slot Quá khứ/Hiện tại/Tương lai) và **Hồ Sơ Vận Mệnh AI 5 Phần & Biểu Đồ 4 Nguyên Tố** (*Lửa, Khí, Đất, Nước*).
+  - **Social Proof & Visual Rhythm (`#landing-trust` & Stepper 3 Bước):** Thay thế 3 thẻ quy trình đóng hộp lặp lại bằng stepper đường nối ánh kim thoáng nhẹ; bổ sung 3 phản hồi chiêm nghiệm người dùng, chỉ số minh bạch (`78 lá bài chuẩn • 5 lĩnh vực • Hỗ trợ 24/7`) và khung cam kết nguyên tắc AI không mê tín.
+- **Tối Ưu Performance & Ngôn Ngữ Chatbot ([`frontend/App.tsx`](frontend/App.tsx), [`SupportChatWidget.tsx`](frontend/components/landing/SupportChatWidget.tsx)):**
+  - Tách `LandingDemoView` sang `React.lazy` + `Suspense`, tách chunk riêng `LandingDemoView-Dx_p6Avs.js` (`90.81 kB` / `23.42 kB` gzip) và giảm bundle chính `index-*.js` từ `1,071.34 kB` (`291.46 kB` gzip) xuống `1,002.65 kB` (`275.18 kB` gzip).
+  - Đồng bộ tự động lời chào `id === 'welcome'` trong `SupportChatWidget` mỗi khi người dùng chuyển `VI <-> EN` trên Header.
+- **Bộ Skill Landing Page:** Cài thêm `anthropics/skills` (`frontend-design`), `vercel-labs/agent-skills` (`web-design-guidelines`, `react-best-practices`) vào `.agent/ui-ux-skills/` và tạo skill theo dõi Git tại [`.agent/skills/tarot-landing-pro/SKILL.md`](.agent/skills/tarot-landing-pro/SKILL.md).
+- **Kiểm chứng thực tế:** `check_no_emoji.py` & `lint_native_select.py` đạt `OK`; `tsc --noEmit` & `vite build` thoát mã `0` (`LandingDemoView-oIeSeODr.js` `92.66 kB` / `24.17 kB` gzip); `pytest tests/test_content_guard_and_prompt.py` đạt `20 passed`; `[Chưa kiểm thử trực quan trình duyệt tự động]` do `chrome_devtools` trên máy thiếu `DevToolsActivePort` (`ENOENT`).
+- **Sửa nhanh từ kiểm thử trực tiếp (`questionGuard.ts`, `content_guard.py`, `LandingDemoView.tsx`):** Bổ sung từ khóa bạo lực (`đánh bom`, `đặt bom`, `ném bom`, `bom mìn`, `xả súng`, `thảm sát`, ...) đồng bộ Frontend & Backend, đồng thời thêm `customVi`/`customEn` riêng cho từng lá Preview để câu hỏi tự nhập không bị lẫn nội dung của câu hỏi mẫu trước đó.
+
+### [2026-11-27] - Nâng Cấp Demo Landing Page: 3 Lá Bài Mới, Chuyển Động GPU, Trợ Lý OpenAI & Liên Hệ Gửi Mail Admin
+- **Landing Demo (`#/landing` - [`LandingDemoView.tsx`](frontend/components/landing/LandingDemoView.tsx), [`SupportChatWidget.tsx`](frontend/components/landing/SupportChatWidget.tsx), [`frontend/index.css`](frontend/index.css)):**
+  - Thay bộ 3 lá Hero (*The Magician*, *Wheel of Fortune*, *The Empress*) và 3 lá Preview (*The Chariot*, *Strength*, *Temperance*), bổ sung hiệu ứng chuyển động GPU (`landing-float-*`, `landing-orbit-spin`, `landing-btn-shimmer`, `IntersectionObserver` scroll reveal) và tối ưu khung hiển thị Mobile/PC.
+  - Gắn **Chatbot Hỗ Trợ ở góc phải màn hình** (`POST /api/v1/public/support-chat`) dùng model OpenAI tiết kiệm nhất (`gpt-4.1-nano`, fallback `gpt-4o-mini`, khóa lưu an toàn trong `.env` / mã hóa AES-256 trong SQLite), chặn & từ chối lịch sự mọi câu hỏi ngoài lề, mã nguồn hoặc công nghệ xây dựng.
+  - Bổ sung mục **Liên Hệ & Khiếu Nại hiện đại (`#landing-contact`)** và thiết kế lại **Footer 4 cột** đầy đủ trạng thái, điều hướng, pháp lý và thông tin liên hệ động.
+- **Backend & Admin CMS ([`app/routers/public.py`](app/routers/public.py), [`app/routers/admin.py`](app/routers/admin.py), [`ContactSupportTab.tsx`](frontend/components/admin/ContactSupportTab.tsx)):**
+  - Tạo bảng `contact_messages`, tự động gửi email thông báo khiếu nại có `Reply-To` tới email Admin cấu hình trong **Admin → Liên Hệ & Hỗ Trợ** (cùng cấu hình thông tin liên hệ và khóa OpenAI trợ lý mã hóa Fernet).
+  - Kiểm chứng qua [`tests/test_public_support_and_contact.py`](tests/test_public_support_and_contact.py).
+
+### [2026-11-27] - Xây Dựng Demo Landing Page Cho Hệ Thống Tarot Talk (`#/landing`)
+- **Hạng mục đã thực hiện:**
+  - Thiết kế & cài đặt [`LandingDemoView.tsx`](frontend/components/landing/LandingDemoView.tsx) theo ngôn ngữ **Mystic Dark & Celestial Ivory**, gồm Header nổi, Asymmetric Editorial Hero (hiệu ứng nghiêng 3D + lá bài *The Star*/*The High Priestess*/*Two of Cups*), khu vực **Rút Thử 3 Lá Bài Lật 3D**, Bento Grid bất đối xứng, quy trình 3 bước, bảng gói Năng lượng (`Quẻ Ngày Mới` / `SePay VietQR` / `BYOK`), FAQ Accordion và Footer chính sách.
+  - Gắn route `#/landing` (và `?demo=landing`) trong [`frontend/App.tsx`](frontend/App.tsx), [`frontend/types.ts`](frontend/types.ts) và lối tắt menu trong [`frontend/components/Sidebar.tsx`](frontend/components/Sidebar.tsx) mà vẫn giữ nguyên trang gốc `/` là Vòm Cầu 3D.
 
 ### [2026-11-27] - Giới Hạn Từ Khóa Nhạy Cảm Cho Câu Hỏi & Ép LLM Trả Lời Bám Sát Câu Hỏi
 - **Backend ([`app/security/content_guard.py`](app/security/content_guard.py), [`app/routers/chatbot.py`](app/routers/chatbot.py)):**

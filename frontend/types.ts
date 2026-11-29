@@ -86,7 +86,7 @@ export interface HistoryReadingSession {
   isFollowup?: boolean;
 }
 
-export type View = 'chat' | 'history' | 'payment' | 'profile' | 'admin' | 'policy' | 'daily';
+export type View = 'chat' | 'history' | 'payment' | 'profile' | 'admin' | 'policy' | 'daily' | 'landing';
 
 export interface DailyReading {
   id: number;

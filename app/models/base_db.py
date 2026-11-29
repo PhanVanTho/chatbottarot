@@ -560,6 +560,33 @@ class BaseDB:
             )
         """)
 
+        # Create contact_messages table for landing contact & complaint submissions
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS contact_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sender_name TEXT NOT NULL,
+                sender_email TEXT NOT NULL,
+                category TEXT NOT NULL DEFAULT 'question',
+                subject TEXT NOT NULL,
+                message TEXT NOT NULL,
+                email_sent INTEGER DEFAULT 0,
+                email_error TEXT DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'new',
+                client_ip TEXT DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Default settings for Contact & Landing Support Chatbot
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_admin_email', '')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_support_email', 'support@tarottalk.vn')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_phone', '1900 6868')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_address', 'TP. Hồ Chí Minh, Việt Nam')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_hours', '08:30 - 22:00 (T2 - CN)')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_facebook', '')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('support_openai_key_enc', '')")
+        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('support_openai_model', 'gpt-4.1-nano')")
+
         # Optimized performance indexes for SePay verification, reconciliation & Email OTP lookups
         self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_payments_sepay_id ON payments(sepay_id);")
         self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id);")
@@ -567,6 +594,7 @@ class BaseDB:
         self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_payment_logs_payment_id ON payment_logs(payment_id);")
         self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_otps_lookup ON email_otps(email, purpose, used, created_at);")
         self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_otps_ip ON email_otps(request_ip, created_at);")
+        self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_contact_messages_status ON contact_messages(status, created_at);")
 
         self.conn.commit()
 
@@ -974,6 +1002,142 @@ class BaseDB:
             clean_key = str(email_api_key).strip()
             if clean_key and "••" not in clean_key:
                 self.set_setting("email_api_key_enc", encrypt_secret(clean_key))
+
+    def get_contact_and_support_settings(self) -> dict:
+        """Read public contact metadata, Admin complaint email, and Fernet-encrypted Support OpenAI key."""
+        from app.services.crypto_service import decrypt_secret
+
+        email_cfg = self.get_email_settings()
+        contact_admin_email = (
+            self.get_setting("contact_admin_email", "")
+            or os.getenv("CONTACT_ADMIN_EMAIL", "")
+            or email_cfg.get("smtp_user", "")
+            or ""
+        ).strip()
+
+        if not contact_admin_email:
+            self.cursor.execute("SELECT email FROM users WHERE is_admin = 1 AND email IS NOT NULL ORDER BY id ASC LIMIT 1")
+            row = self.cursor.fetchone()
+            if row and row["email"]:
+                contact_admin_email = str(row["email"]).strip()
+
+        support_openai_enc = (self.get_setting("support_openai_key_enc", "") or "").strip()
+        support_openai_key = decrypt_secret(support_openai_enc) if support_openai_enc else ""
+        if not support_openai_key:
+            support_openai_key = (
+                os.getenv("SUPPORT_OPENAI_API_KEY", "")
+                or os.getenv("KEY_API_OPENAI", "")
+                or ""
+            ).strip()
+
+        support_openai_model = (
+            self.get_setting("support_openai_model", "")
+            or os.getenv("SUPPORT_OPENAI_MODEL", "gpt-4.1-nano")
+            or "gpt-4.1-nano"
+        ).strip()
+
+        return {
+            "contact_admin_email": contact_admin_email,
+            "contact_support_email": (self.get_setting("contact_support_email", "support@tarottalk.vn") or "support@tarottalk.vn").strip(),
+            "contact_phone": (self.get_setting("contact_phone", "1900 6868") or "1900 6868").strip(),
+            "contact_address": (self.get_setting("contact_address", "TP. Hồ Chí Minh, Việt Nam") or "TP. Hồ Chí Minh, Việt Nam").strip(),
+            "contact_hours": (self.get_setting("contact_hours", "08:30 - 22:00 (T2 - CN)") or "08:30 - 22:00 (T2 - CN)").strip(),
+            "contact_facebook": (self.get_setting("contact_facebook", "") or "").strip(),
+            "support_openai_key": support_openai_key,
+            "has_support_openai_key": bool(support_openai_key),
+            "support_openai_model": support_openai_model,
+        }
+
+    def save_contact_and_support_settings(
+        self,
+        contact_admin_email=None,
+        contact_support_email=None,
+        contact_phone=None,
+        contact_address=None,
+        contact_hours=None,
+        contact_facebook=None,
+        support_openai_key=None,
+        support_openai_model=None,
+    ):
+        """Save contact metadata, complaint recipient email, and encrypted Support OpenAI key."""
+        from app.services.crypto_service import encrypt_secret
+
+        fields = {
+            "contact_admin_email": contact_admin_email,
+            "contact_support_email": contact_support_email,
+            "contact_phone": contact_phone,
+            "contact_address": contact_address,
+            "contact_hours": contact_hours,
+            "contact_facebook": contact_facebook,
+            "support_openai_model": support_openai_model,
+        }
+        for key, val in fields.items():
+            if val is not None:
+                self.set_setting(key, str(val).strip())
+
+        if support_openai_key is not None:
+            clean_key = str(support_openai_key).strip()
+            if clean_key and "••" not in clean_key and "..." not in clean_key:
+                self.set_setting("support_openai_key_enc", encrypt_secret(clean_key))
+            elif clean_key == "":
+                self.set_setting("support_openai_key_enc", "")
+
+    def create_contact_message(
+        self,
+        sender_name: str,
+        sender_email: str,
+        category: str,
+        subject: str,
+        message: str,
+        client_ip: str = "",
+        email_sent: bool = False,
+        email_error: str = "",
+    ) -> int:
+        self.cursor.execute(
+            """
+            INSERT INTO contact_messages (
+                sender_name, sender_email, category, subject, message, email_sent, email_error, status, client_ip
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?)
+            """,
+            (
+                sender_name.strip(),
+                sender_email.strip().lower(),
+                (category or "question").strip(),
+                subject.strip(),
+                message.strip(),
+                1 if email_sent else 0,
+                (email_error or "")[:500],
+                (client_ip or "")[:64],
+            ),
+        )
+        msg_id = int(self.cursor.lastrowid)
+        self.conn.commit()
+        return msg_id
+
+    def update_contact_email_delivery(self, msg_id: int, email_sent: bool, email_error: str = "") -> None:
+        self.cursor.execute(
+            "UPDATE contact_messages SET email_sent = ?, email_error = ? WHERE id = ?",
+            (1 if email_sent else 0, (email_error or "")[:500], int(msg_id)),
+        )
+        self.conn.commit()
+
+    def list_contact_messages(self, limit: int = 100) -> list[dict]:
+        self.cursor.execute(
+            "SELECT * FROM contact_messages ORDER BY id DESC LIMIT ?",
+            (int(limit),),
+        )
+        return [dict(r) for r in self.cursor.fetchall()]
+
+    def update_contact_message_status(self, msg_id: int, status_val: str) -> bool:
+        clean = (status_val or "").strip().lower()
+        if clean not in ("new", "in_progress", "resolved"):
+            return False
+        self.cursor.execute(
+            "UPDATE contact_messages SET status = ? WHERE id = ?",
+            (clean, int(msg_id)),
+        )
+        self.conn.commit()
+        return self.cursor.rowcount > 0
 
     def create_email_otp(
         self,

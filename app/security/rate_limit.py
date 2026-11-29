@@ -50,6 +50,8 @@ class SlidingWindowRateLimiter:
 _login_pair_limiter = SlidingWindowRateLimiter()
 _login_ip_limiter = SlidingWindowRateLimiter()
 _chat_user_limiter = SlidingWindowRateLimiter()
+_public_support_ip_limiter = SlidingWindowRateLimiter()
+_public_contact_ip_limiter = SlidingWindowRateLimiter()
 
 LOGIN_PAIR_LIMIT = 10
 LOGIN_IP_LIMIT = 25
@@ -57,6 +59,12 @@ LOGIN_WINDOW_SECONDS = 300  # 5 minutes
 
 CHAT_USER_LIMIT = 15
 CHAT_WINDOW_SECONDS = 60    # 1 minute
+
+PUBLIC_SUPPORT_LIMIT = 20
+PUBLIC_SUPPORT_WINDOW_SECONDS = 300  # 5 minutes
+
+PUBLIC_CONTACT_LIMIT = 5
+PUBLIC_CONTACT_WINDOW_SECONDS = 600  # 10 minutes
 
 
 def check_login_rate_limit(client_ip: str, identifier: str) -> None:
@@ -105,9 +113,43 @@ def check_chat_rate_limit(user_id: int | str) -> None:
         )
 
 
+def check_public_support_rate_limit(client_ip: str) -> None:
+    """Enforce per-IP rate limit on public landing support chatbot requests."""
+    clean_ip = (client_ip or "unknown").strip() or "unknown"
+    allowed, retry_after = _public_support_ip_limiter.check_and_hit(
+        f"support:{clean_ip}",
+        limit=PUBLIC_SUPPORT_LIMIT,
+        window_seconds=PUBLIC_SUPPORT_WINDOW_SECONDS,
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Bạn hỏi quá nhanh. Vui lòng đợi {retry_after} giây trước khi nhắn tiếp.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+def check_public_contact_rate_limit(client_ip: str) -> None:
+    """Enforce per-IP rate limit on public contact/complaint submissions."""
+    clean_ip = (client_ip or "unknown").strip() or "unknown"
+    allowed, retry_after = _public_contact_ip_limiter.check_and_hit(
+        f"contact:{clean_ip}",
+        limit=PUBLIC_CONTACT_LIMIT,
+        window_seconds=PUBLIC_CONTACT_WINDOW_SECONDS,
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Bạn vừa gửi yêu cầu liên hệ liên tiếp. Vui lòng thử lại sau {retry_after} giây.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 def reset_all_rate_limiters() -> None:
     """Reset all rate limiters (for test isolation)."""
     _login_pair_limiter.reset()
     _login_ip_limiter.reset()
     _chat_user_limiter.reset()
+    _public_support_ip_limiter.reset()
+    _public_contact_ip_limiter.reset()
 

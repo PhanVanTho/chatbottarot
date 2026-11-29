@@ -142,6 +142,66 @@ def build_test_email_html(brand_name: str = "Tarot Talk AI", provider: str = "sm
     return subject, plain_text, html_body
 
 
+def build_contact_notification_html(
+    sender_name: str,
+    sender_email: str,
+    category: str,
+    subject_line: str,
+    message_text: str,
+    ticket_id: int,
+    brand_name: str = "Tarot Talk AI",
+) -> tuple[str, str, str]:
+    """Return (subject, plain_text, html_body) for Admin Contact/Complaint notification."""
+    safe_brand = html.escape(brand_name or "Tarot Talk AI")
+    safe_name = html.escape(sender_name or "")
+    safe_email = html.escape(sender_email or "")
+    safe_cat = html.escape(category or "question")
+    safe_subj = html.escape(subject_line or "")
+    safe_msg = html.escape(message_text or "").replace("\n", "<br>")
+
+    cat_labels = {
+        "complaint": "Khiếu nại dịch vụ / Thanh toán",
+        "payment_support": "Hỗ trợ thanh toán SePay",
+        "partnership": "Hợp tác & Góp ý",
+        "question": "Thắc mắc hệ thống",
+    }
+    cat_label = html.escape(cat_labels.get(category, safe_cat))
+
+    mail_subject = f"[{brand_name}] #{ticket_id} ({cat_labels.get(category, category)}): {subject_line[:80]}"
+    plain_text = (
+        f"Yeu cau moi #{ticket_id} tu Landing Page {brand_name}\n"
+        f"Loai: {cat_labels.get(category, category)}\n"
+        f"Nguoi gui: {sender_name} <{sender_email}>\n"
+        f"Tieu de: {subject_line}\n\n"
+        f"Noi dung:\n{message_text}\n"
+    )
+    html_body = f"""<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px;background-color:#07060d;font-family:'Segoe UI',Arial,sans-serif;color:#f5f3ff;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#120f21;border:1px solid #d4af5a;border-radius:18px;overflow:hidden;">
+    <tr>
+      <td style="padding:24px 28px;background:linear-gradient(135deg,#1d1238 0%,#0f293a 100%);border-bottom:1px solid rgba(212,175,90,0.3);">
+        <div style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#d4af5a;font-weight:700;">{safe_brand} • Phiếu Liên Hệ #{ticket_id}</div>
+        <h2 style="margin:8px 0 4px;font-size:20px;color:#ffffff;">{safe_subj}</h2>
+        <div style="font-size:13px;color:#cbd5e1;">Phân loại: <strong style="color:#fbbf24;">{cat_label}</strong></div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:24px 28px;">
+        <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;"><strong>Người gửi:</strong> {safe_name} (&lt;{safe_email}&gt;)</p>
+        <div style="padding:16px;border-radius:12px;background:#090714;border:1px solid rgba(255,255,255,0.1);font-size:14px;line-height:1.65;color:#f1f5f9;">
+          {safe_msg}
+        </div>
+        <p style="margin:16px 0 0;font-size:12px;color:#94a3b8;">Bấm Reply trực tiếp email này để phản hồi tới {safe_email}.</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+    return mail_subject, plain_text, html_body
+
+
 class EmailService:
     """Async email dispatcher reading dynamic Fernet-encrypted config from SQLite."""
 
@@ -166,11 +226,14 @@ class EmailService:
         subject: str,
         plain_text: str,
         html_body: str,
+        reply_to: Optional[str] = None,
     ) -> None:
         msg = EmailMessage()
         msg["Subject"] = subject
         msg["From"] = formataddr((from_name or "Tarot Talk AI", username))
         msg["To"] = to_email
+        if reply_to:
+            msg["Reply-To"] = reply_to
         msg.set_content(plain_text)
         msg.add_alternative(html_body, subtype="html")
 
@@ -242,6 +305,7 @@ class EmailService:
         plain_text: str,
         html_body: str,
         db: Optional[UserDB] = None,
+        reply_to: Optional[str] = None,
     ) -> str:
         cfg = cls.load_runtime_config(db)
         provider = str(cfg.get("email_provider") or "smtp").lower().strip()
@@ -279,6 +343,7 @@ class EmailService:
             subject,
             plain_text,
             html_body,
+            reply_to,
         )
         return "smtp"
 
@@ -310,4 +375,36 @@ class EmailService:
         provider = str(cfg.get("email_provider") or "smtp").strip()
         subject, plain_text, html_body = build_test_email_html(brand_name=brand_name, provider=provider)
         return await cls.send_email(to_email, subject, plain_text, html_body, db=db)
+
+    @classmethod
+    async def send_contact_notification(
+        cls,
+        to_email: str,
+        sender_name: str,
+        sender_email: str,
+        category: str,
+        subject_line: str,
+        message_text: str,
+        ticket_id: int,
+        db: Optional[UserDB] = None,
+    ) -> str:
+        cfg = cls.load_runtime_config(db)
+        brand_name = str(cfg.get("smtp_from_name") or "Tarot Talk AI").strip()
+        subject, plain_text, html_body = build_contact_notification_html(
+            sender_name=sender_name,
+            sender_email=sender_email,
+            category=category,
+            subject_line=subject_line,
+            message_text=message_text,
+            ticket_id=ticket_id,
+            brand_name=brand_name,
+        )
+        return await cls.send_email(
+            to_email,
+            subject,
+            plain_text,
+            html_body,
+            db=db,
+            reply_to=sender_email,
+        )
 

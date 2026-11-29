@@ -7,6 +7,7 @@ import CardSymbolicSvg from './CardSymbolicSvg';
 interface AmbientCardBackdropProps {
   activeCard: TarotCard | null;
   isRevealed: boolean;
+  variant?: 'reading' | 'landing';
 }
 
 /**
@@ -19,9 +20,11 @@ interface AmbientCardBackdropProps {
 export const AmbientCardBackdrop: React.FC<AmbientCardBackdropProps> = ({
   activeCard,
   isRevealed,
+  variant = 'reading',
 }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const isLanding = variant === 'landing';
   const backdrop = getCardBackdropTheme(activeCard);
   const showActive = Boolean(isRevealed && activeCard);
   const [imgHidden, setImgHidden] = useState(false);
@@ -73,7 +76,9 @@ export const AmbientCardBackdrop: React.FC<AmbientCardBackdropProps> = ({
           }}
           className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ease-out will-change-[opacity] ${
             isCustomActive
-              ? 'opacity-60 dark:opacity-65'
+              ? isLanding
+                ? 'opacity-42 dark:opacity-48'
+                : 'opacity-60 dark:opacity-65'
               : 'opacity-40 dark:opacity-50 scale-105'
           }`}
         />
@@ -84,7 +89,7 @@ export const AmbientCardBackdrop: React.FC<AmbientCardBackdropProps> = ({
         className="absolute inset-0 transition-opacity duration-700 ease-out will-change-[opacity]"
         style={{
           background: isDark ? backdrop.gradientDark : backdrop.gradientLight,
-          opacity: showActive ? 0.8 : 0,
+          opacity: showActive ? (isLanding ? 0.92 : 0.8) : 0,
         }}
       />
 
@@ -110,7 +115,11 @@ export const AmbientCardBackdrop: React.FC<AmbientCardBackdropProps> = ({
         data-testid="ambient-scrim"
         className="absolute inset-0 transition-opacity duration-700 ease-out"
         style={{
-          background: isDark
+          background: isLanding
+            ? isDark
+              ? 'linear-gradient(90deg, rgba(7, 6, 13, 0.78) 0%, rgba(7, 6, 13, 0.42) 55%, rgba(7, 6, 13, 0.66) 100%), radial-gradient(ellipse 80% 70% at 50% 42%, rgba(7, 6, 13, 0.14) 0%, rgba(7, 6, 13, 0.72) 100%)'
+              : 'linear-gradient(90deg, rgba(248, 246, 240, 0.82) 0%, rgba(248, 246, 240, 0.48) 58%, rgba(248, 246, 240, 0.72) 100%), radial-gradient(ellipse 80% 70% at 50% 42%, rgba(248, 246, 240, 0.20) 0%, rgba(248, 246, 240, 0.76) 100%)'
+            : isDark
             ? 'radial-gradient(ellipse 75% 65% at 50% 38%, rgba(7, 6, 13, 0.18) 0%, rgba(7, 6, 13, 0.58) 58%, rgba(7, 6, 13, 0.90) 100%)'
             : 'radial-gradient(ellipse 75% 65% at 50% 38%, rgba(248, 246, 240, 0.34) 0%, rgba(248, 246, 240, 0.68) 62%, rgba(248, 246, 240, 0.90) 100%)',
           opacity: showActive ? 1 : 0,

@@ -1321,3 +1321,99 @@ def admin_reset_policy(slug: str, admin: dict = Depends(get_current_admin)):
     return {"success": True, "message": f"Chính sách '{slug}' đã được khôi phục về mặc định!"}
 
 
+# ==========================================
+# MODULE 5: QUẢN TRỊ LIÊN HỆ, KHIẾU NẠI & TRỢ LÝ HỖ TRỢ LANDING PAGE
+# ==========================================
+class ContactSupportUpdate(BaseModel):
+    contact_admin_email: Optional[str] = None
+    contact_support_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    contact_address: Optional[str] = None
+    contact_hours: Optional[str] = None
+    contact_facebook: Optional[str] = None
+    support_openai_key: Optional[str] = None
+    support_openai_model: Optional[str] = None
+
+
+class ContactStatusUpdate(BaseModel):
+    status: str
+
+
+@router.get("/contact-support")
+def admin_get_contact_support(admin: dict = Depends(get_current_admin)):
+    """Lấy cấu hình Liên Hệ, Email nhận khiếu nại và trạng thái OpenAI key trợ lý Landing."""
+    db = UserDB()
+    try:
+        cfg = db.get_contact_and_support_settings()
+        return {
+            "contact_admin_email": cfg["contact_admin_email"],
+            "contact_support_email": cfg["contact_support_email"],
+            "contact_phone": cfg["contact_phone"],
+            "contact_address": cfg["contact_address"],
+            "contact_hours": cfg["contact_hours"],
+            "contact_facebook": cfg["contact_facebook"],
+            "has_support_openai_key": cfg["has_support_openai_key"],
+            "support_openai_key_masked": mask_api_key(cfg["support_openai_key"]) if cfg["support_openai_key"] else "",
+            "support_openai_model": cfg["support_openai_model"],
+        }
+    finally:
+        db.close()
+
+
+@router.put("/contact-support")
+def admin_save_contact_support(
+    payload: ContactSupportUpdate,
+    admin: dict = Depends(get_current_admin),
+):
+    """Lưu cấu hình thông tin liên hệ, email nhận khiếu nại và OpenAI key mã hóa AES-256."""
+    db = UserDB()
+    try:
+        db.save_contact_and_support_settings(
+            contact_admin_email=payload.contact_admin_email,
+            contact_support_email=payload.contact_support_email,
+            contact_phone=payload.contact_phone,
+            contact_address=payload.contact_address,
+            contact_hours=payload.contact_hours,
+            contact_facebook=payload.contact_facebook,
+            support_openai_key=payload.support_openai_key,
+            support_openai_model=payload.support_openai_model,
+        )
+        cfg = db.get_contact_and_support_settings()
+        return {
+            "success": True,
+            "message": "Đã lưu cấu hình Liên Hệ & Trợ Lý Hỗ Trợ thành công.",
+            "has_support_openai_key": cfg["has_support_openai_key"],
+            "support_openai_key_masked": mask_api_key(cfg["support_openai_key"]) if cfg["support_openai_key"] else "",
+        }
+    finally:
+        db.close()
+
+
+@router.get("/contact-messages")
+def admin_list_contact_messages(limit: int = 100, admin: dict = Depends(get_current_admin)):
+    """Liệt kê danh sách khiếu nại / liên hệ người dùng gửi từ Landing Page."""
+    db = UserDB()
+    try:
+        items = db.list_contact_messages(limit=min(max(limit, 1), 300))
+        return {"messages": items}
+    finally:
+        db.close()
+
+
+@router.patch("/contact-messages/{msg_id}")
+def admin_update_contact_message_status(
+    msg_id: int,
+    payload: ContactStatusUpdate,
+    admin: dict = Depends(get_current_admin),
+):
+    """Cập nhật trạng thái xử lý phiếu liên hệ / khiếu nại ('new' | 'in_progress' | 'resolved')."""
+    db = UserDB()
+    try:
+        ok = db.update_contact_message_status(msg_id, payload.status)
+        if not ok:
+            raise HTTPException(status_code=400, detail="Không tìm thấy phiếu liên hệ hoặc trạng thái không hợp lệ.")
+        return {"success": True}
+    finally:
+        db.close()
+
+

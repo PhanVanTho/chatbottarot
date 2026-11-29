@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import auth, file_upload, payment, chatbot, admin, policies
+from app.routers import auth, file_upload, payment, chatbot, admin, policies, public
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from fastapi.staticfiles import StaticFiles
@@ -53,6 +53,7 @@ app.include_router(payment.router, prefix=api_prefix)
 app.include_router(chatbot.router, prefix=api_prefix)
 app.include_router(admin.router, prefix=api_prefix)
 app.include_router(policies.router, prefix=api_prefix)
+app.include_router(public.router, prefix=api_prefix)
 
 # Chỉ include router ở cấp root trong non-production để tương thích dev/legacy proxy
 if not is_production:

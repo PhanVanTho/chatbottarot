@@ -1047,5 +1047,116 @@ export const api = {
       throw new Error(err.detail || 'Kiểm tra Model AI thất bại');
     }
     return response.json();
+  },
+
+  // Public Landing Page Support Chatbot & Contact/Complaints
+  async getPublicContactInfo(): Promise<{
+    site_title: string;
+    contact_support_email: string;
+    contact_phone: string;
+    contact_address: string;
+    contact_hours: string;
+    contact_facebook: string;
+    support_chat_available: boolean;
+  }> {
+    const response = await fetch(`${BASE_URL}/public/contact-info`);
+    if (!response.ok) {
+      throw new Error('Không thể tải thông tin liên hệ');
+    }
+    return response.json();
+  },
+
+  async submitPublicContact(data: {
+    name: string;
+    email: string;
+    category: string;
+    subject: string;
+    message: string;
+    language?: string;
+  }): Promise<{ success: boolean; ticket_id: number; email_notified: boolean; message: string }> {
+    const response = await fetch(`${BASE_URL}/public/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể gửi yêu cầu liên hệ');
+    }
+    return response.json();
+  },
+
+  async askPublicSupportChat(data: {
+    message: string;
+    history: Array<{ role: 'user' | 'assistant'; content: string }>;
+    language?: string;
+  }): Promise<{ answer: string; refused?: boolean; model_used?: string }> {
+    const response = await fetch(`${BASE_URL}/public/support-chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể kết nối trợ lý hỗ trợ');
+    }
+    return response.json();
+  },
+
+  async adminGetContactSupportSettings(): Promise<any> {
+    const response = await fetch(`${BASE_URL}/admin/contact-support`, {
+      headers: getHeaders(),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể tải cấu hình Liên Hệ');
+    }
+    return response.json();
+  },
+
+  async adminSaveContactSupportSettings(data: {
+    contact_admin_email?: string;
+    contact_support_email?: string;
+    contact_phone?: string;
+    contact_address?: string;
+    contact_hours?: string;
+    contact_facebook?: string;
+    support_openai_key?: string;
+    support_openai_model?: string;
+  }): Promise<{ success: boolean; message: string }> {
+    const response = await fetch(`${BASE_URL}/admin/contact-support`, {
+      method: 'PUT',
+      headers: { ...getHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể lưu cấu hình Liên Hệ');
+    }
+    return response.json();
+  },
+
+  async adminGetContactMessages(): Promise<{ messages: any[] }> {
+    const response = await fetch(`${BASE_URL}/admin/contact-messages`, {
+      headers: getHeaders(),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể tải danh sách liên hệ');
+    }
+    return response.json();
+  },
+
+  async adminUpdateContactMessageStatus(id: number, status: 'new' | 'in_progress' | 'resolved'): Promise<{ success: boolean }> {
+    const response = await fetch(`${BASE_URL}/admin/contact-messages/${id}`, {
+      method: 'PATCH',
+      headers: { ...getHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Không thể cập nhật trạng thái phiếu liên hệ');
+    }
+    return response.json();
   }
 };
