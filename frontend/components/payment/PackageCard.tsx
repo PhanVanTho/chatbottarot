@@ -10,6 +10,7 @@ interface PackageCardProps {
   onSelect: (pkgId: number) => void;
   isProcessing: boolean;
   badgeType?: PackageBadgeType;
+  mode?: 'package' | 'topup';
 }
 
 const PackageCard: React.FC<PackageCardProps> = ({
@@ -17,6 +18,7 @@ const PackageCard: React.FC<PackageCardProps> = ({
   onSelect,
   isProcessing,
   badgeType = null,
+  mode = 'package',
 }) => {
   const { t, language } = useLanguage();
   const isHighlighted = Boolean(badgeType);
@@ -107,7 +109,11 @@ const PackageCard: React.FC<PackageCardProps> = ({
           {pkg.amount_vnd.toLocaleString(language === 'en' ? 'en-US' : 'vi-VN')} VNĐ
         </span>
         <span className="text-[11px] opacity-85 font-medium tracking-wide">
-          {t('payment.pay_vietqr')}
+          {mode === 'topup'
+            ? language === 'en'
+              ? 'Transfer & Exchange Credits'
+              : 'Chọn mức chuyển khoản đổi điểm'
+            : t('payment.pay_vietqr')}
         </span>
       </button>
     </div>

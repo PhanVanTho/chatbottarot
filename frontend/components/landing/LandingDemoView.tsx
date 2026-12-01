@@ -353,6 +353,8 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
   const [isSupportChatOpen, setIsSupportChatOpen] = useState(false);
+  const [packageSelectorHidden, setPackageSelectorHidden] = useState(true);
+  const [freeReadingsLimit, setFreeReadingsLimit] = useState(3);
 
   // Public contact metadata loaded from backend Admin config
   const [contactInfo, setContactInfo] = useState({
@@ -392,6 +394,30 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
       .catch(() => {
         // Silent fallback to defaults if offline
       });
+
+    api
+      .getSiteConfig()
+      .then((cfg: any) => {
+        if (typeof cfg?.package_selector_hidden_by_default === 'boolean') {
+          setPackageSelectorHidden(cfg.package_selector_hidden_by_default);
+        }
+        if (typeof cfg?.free_readings_limit === 'number' && cfg.free_readings_limit > 0) {
+          setFreeReadingsLimit(cfg.free_readings_limit);
+        }
+      })
+      .catch(() => {
+        // Keep safe defaults
+      });
+
+    const onConfigUpdated = (ev: any) => {
+      if (typeof ev?.detail?.package_selector_hidden_by_default === 'boolean') {
+        setPackageSelectorHidden(ev.detail.package_selector_hidden_by_default);
+      }
+    };
+    window.addEventListener('tarot:site-config-updated', onConfigUpdated);
+    return () => {
+      window.removeEventListener('tarot:site-config-updated', onConfigUpdated);
+    };
   }, []);
 
   // Synchronize shared AmbientCardBackdrop with active section & card interaction
@@ -521,8 +547,8 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
           a: 'System Tokens charge strictly by real BPE input/output usage and can be topped up instantly 24/7 via SePay VietQR. In BYOK mode, you paste your own Gemini or OpenAI key into browser session storage (cleared when the tab closes) and draw spreads with zero system token cost.',
         },
         {
-          q: 'Can I draw a free reading without buying a package first?',
-          a: 'Yes. Registered members receive a free Daily Oracle single-card reading every day (resets at 00:00 UTC+7) alongside full interactive access to the 78-card 3D dome.',
+          q: 'Can I experience Tarot readings for free first?',
+          a: `Yes. Every new account receives bonus credits enough for ${freeReadingsLimit} free 3-card readings (plus 1 free Daily Oracle pull every day at 00:00 UTC+7). From the 4th reading onward if credits run out, you can transfer via VietQR or use your own BYOK API key.`,
         },
         {
           q: 'How do complaints or support requests reach Admin?',
@@ -539,8 +565,8 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
           a: 'Năng lượng Token trừ phí theo lượng từ thực tế (hệ thống tự điều phối key ổn định và nạp tự động 24/7 qua mã SePay VietQR). Nếu chọn Key Cá Nhân (BYOK), bạn dùng trực tiếp Gemini hoặc OpenAI Key của riêng mình (lưu tạm trong sessionStorage, tự xóa khi đóng tab) với chi phí hệ thống bằng 0.',
         },
         {
-          q: 'Tôi có thể trải nghiệm miễn phí trước khi nạp token không?',
-          a: 'Có. Mỗi tài khoản đều nhận lượt rút Quẻ Ngày Mới 1 lá miễn phí mỗi ngày (làm mới lúc 00:00 giờ Việt Nam) kèm toàn bộ không gian Vòm Cầu 78 lá bài.',
+          q: 'Tôi có thể trải nghiệm miễn phí trước khi cần nạp tiền không?',
+          a: `Có. Tài khoản mới được tặng sẵn điểm đủ cho ${freeReadingsLimit} lần trải bài 3 lá miễn phí (kèm 1 Quẻ Ngày Mới mỗi ngày lúc 00:00). Từ lần thứ 4 trở đi nếu hết điểm, hệ thống sẽ hiện thông báo nạp tiền chuyển khoản đổi điểm theo nhu cầu hoặc dùng Key cá nhân (BYOK).`,
         },
         {
           q: 'Khiếu nại thanh toán hoặc góp ý gửi qua mục Liên Hệ sẽ xử lý thế nào?',
@@ -602,7 +628,16 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
             {[
               { id: 'landing-preview', label: isEn ? 'Live Try' : 'Rút Thử' },
               { id: 'landing-showcase', label: isEn ? 'Inside Dome' : 'Không Gian 3D' },
-              { id: 'landing-pricing', label: isEn ? 'Energy Plans' : 'Gói Năng Lượng' },
+              {
+                id: 'landing-pricing',
+                label: packageSelectorHidden
+                  ? isEn
+                    ? `${freeReadingsLimit} Free Uses`
+                    : `Miễn Phí ${freeReadingsLimit} Lần`
+                  : isEn
+                  ? 'Energy Plans'
+                  : 'Gói Năng Lượng',
+              },
               { id: 'landing-contact', label: isEn ? 'Contact' : 'Liên Hệ' },
               { id: 'landing-faq', label: 'FAQ' },
             ].map((item) => (
@@ -712,10 +747,10 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
               </div>
               <div>
                 <dt className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#5e5374] dark:text-[#b4adc2]">
-                  {isEn ? 'Daily Oracle' : 'Quẻ Mỗi Ngày'}
+                  {isEn ? '3-Card Trial' : 'Trải Nghiệm Mới'}
                 </dt>
                 <dd className="font-serif font-bold text-lg sm:text-2xl mt-0.5 text-amber-700 dark:text-[#d4af5a]">
-                  {isEn ? 'Free' : 'Miễn Phí'}
+                  {isEn ? `${freeReadingsLimit} Free` : `${freeReadingsLimit} Lần Free`}
                 </dd>
               </div>
               <div>
@@ -1558,7 +1593,7 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
                 },
                 {
                   quote:
-                    'Minh bạch từng token và cho dùng cả Key Cá Nhân hoặc nạp nhanh SePay QR theo lượt, không ép gói gia hạn hàng tháng.',
+                    'Mình được tặng sẵn điểm cho 3 lần trải bài đầu tiên rất thoải mái, sau đó mới cần nạp chuyển khoản hoặc dùng Key Cá Nhân.',
                   author: 'Thảo Vy',
                   role: 'Quản lý Vận hành',
                 },
@@ -1606,10 +1641,22 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
       >
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
           <span className="text-xs font-medium text-amber-700 dark:text-[#d4af5a]">
-            {isEn ? 'Flexible Access' : 'Linh Hoạt Sử Dụng'}
+            {packageSelectorHidden
+              ? isEn
+                ? 'Start Without Barriers'
+                : 'Khởi Đầu Không Rào Cản'
+              : isEn
+              ? 'Flexible Access'
+              : 'Linh Hoạt Sử Dụng'}
           </span>
           <h2 className="font-serif font-bold text-3xl sm:text-4xl text-[#1e1435] dark:text-[#f2ede4]">
-            {isEn ? 'Tokens on demand or BYOK.' : 'Nạp theo lượt hoặc dùng Key riêng.'}
+            {packageSelectorHidden
+              ? isEn
+                ? `${freeReadingsLimit} free readings first, or bring your own key.`
+                : `Miễn phí ${freeReadingsLimit} lần trải bài đầu hoặc dùng Key riêng.`
+              : isEn
+              ? 'Tokens on demand or BYOK.'
+              : 'Nạp theo lượt hoặc dùng Key riêng.'}
           </h2>
         </div>
 
@@ -1653,46 +1700,105 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
             </button>
           </div>
 
-          <div className="rounded-3xl border-2 border-amber-600/70 dark:border-[#d4af5a] bg-[#1e1435] text-[#f2ede4] dark:bg-[#110f1a] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_24px_60px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-1">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-serif font-bold text-xl">
-                  {isEn ? 'SePay Token Energy' : 'Năng Lượng Token'}
-                </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/50 text-[#d4af5a] text-[10px] font-bold uppercase tracking-wider">
-                  {isEn ? 'Recommended' : 'Phổ Biến'}
-                </span>
+          {packageSelectorHidden ? (
+            <div className="rounded-3xl border-2 border-amber-600/70 dark:border-[#d4af5a] bg-[#1e1435] text-[#f2ede4] dark:bg-[#110f1a] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_24px_60px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-1">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-serif font-bold text-xl">
+                    {isEn ? `${freeReadingsLimit} Free 3-Card Readings` : `Miễn Phí ${freeReadingsLimit} Lần Đầu`}
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/50 text-[#d4af5a] text-[10px] font-bold uppercase tracking-wider">
+                    {isEn ? 'New Account' : 'Tặng Sẵn'}
+                  </span>
+                </div>
+                <div className="font-serif font-bold text-3xl text-[#d4af5a]">
+                  0đ
+                  <span className="font-sans font-normal text-xs text-[#b4adc2]">
+                    {' '}
+                    / {isEn ? `First ${freeReadingsLimit} spreads` : `${freeReadingsLimit} lượt trải bài đầu`}
+                  </span>
+                </div>
+                <ul className="space-y-2.5 text-sm text-[#f2ede4]">
+                  {[
+                    isEn
+                      ? `New members receive starter credits for ${freeReadingsLimit} full 3-card spreads`
+                      : `Tài khoản mới được tặng sẵn điểm cho ${freeReadingsLimit} lần trải bài 3 lá`,
+                    isEn
+                      ? 'Full Overview, Past-Present-Future & Follow-up dialogue'
+                      : 'Đầy đủ Tổng quan, 3 lá chi tiết & Đối thoại hỏi tiếp',
+                    isEn
+                      ? 'No package selection or prepayment needed upfront'
+                      : 'Không hiển thị gói nạp hay yêu cầu thanh toán trước',
+                    isEn
+                      ? 'From the 4th reading onward, transfer via VietQR if out of credits'
+                      : 'Từ lần thứ 4 trở đi khi hết điểm mới hiện hướng dẫn nạp chuyển khoản',
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#d4af5a] mt-0.5 shrink-0" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="font-serif font-bold text-3xl text-[#d4af5a]">
-                VietQR
-                <span className="font-sans font-normal text-xs text-[#b4adc2]">
-                  {' '}
-                  / {isEn ? 'Auto credit 24/7' : 'Cộng tự động 24/7'}
+              <button
+                type="button"
+                onClick={() => (user ? onNavigateView('chat') : onOpenAuth())}
+                className="relative overflow-hidden landing-btn-shimmer min-h-[48px] w-full rounded-xl bg-[#d4af5a] text-[#07060d] hover:opacity-90 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-opacity"
+              >
+                <span>
+                  {user
+                    ? isEn
+                      ? 'Enter 3D Spread Now'
+                      : 'Trải Bài Miễn Phí Ngay'
+                    : isEn
+                    ? `Claim ${freeReadingsLimit} Free Readings`
+                    : `Nhận ${freeReadingsLimit} Lần Miễn Phí Ngay`}
                 </span>
-              </div>
-              <ul className="space-y-2.5 text-sm text-[#f2ede4]">
-                {[
-                  isEn ? 'Pay only for real BPE token usage' : 'Trừ token theo đúng độ dài thực tế, không hết hạn',
-                  isEn ? 'Full 3-card spreads + follow-up Q&A' : 'Trải bài 3 lá chuyên sâu + đối thoại tiếp nối',
-                  isEn ? 'Managed Gemini / OpenAI key rotation' : 'Hệ thống tự điều phối AI ổn định, không lo giới hạn key',
-                  isEn ? 'Instant SePay bank QR confirmation' : 'Quét QR chuyển khoản xác nhận giao dịch tức thì',
-                ].map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <QrCode className="w-4 h-4 text-[#d4af5a] mt-0.5 shrink-0" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigateView('payment')}
-              className="relative overflow-hidden landing-btn-shimmer min-h-[48px] w-full rounded-xl bg-[#d4af5a] text-[#07060d] hover:opacity-90 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-opacity"
-            >
-              <span>{isEn ? 'View Token Packages' : 'Xem Bảng Gói Năng Lượng'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          ) : (
+            <div className="rounded-3xl border-2 border-amber-600/70 dark:border-[#d4af5a] bg-[#1e1435] text-[#f2ede4] dark:bg-[#110f1a] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_24px_60px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-1">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-serif font-bold text-xl">
+                    {isEn ? 'SePay Token Energy' : 'Năng Lượng Token'}
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/50 text-[#d4af5a] text-[10px] font-bold uppercase tracking-wider">
+                    {isEn ? 'Recommended' : 'Phổ Biến'}
+                  </span>
+                </div>
+                <div className="font-serif font-bold text-3xl text-[#d4af5a]">
+                  VietQR
+                  <span className="font-sans font-normal text-xs text-[#b4adc2]">
+                    {' '}
+                    / {isEn ? 'Auto credit 24/7' : 'Cộng tự động 24/7'}
+                  </span>
+                </div>
+                <ul className="space-y-2.5 text-sm text-[#f2ede4]">
+                  {[
+                    isEn ? 'Pay only for real BPE token usage' : 'Trừ token theo đúng độ dài thực tế, không hết hạn',
+                    isEn ? 'Full 3-card spreads + follow-up Q&A' : 'Trải bài 3 lá chuyên sâu + đối thoại tiếp nối',
+                    isEn ? 'Managed Gemini / OpenAI key rotation' : 'Hệ thống tự điều phối AI ổn định, không lo giới hạn key',
+                    isEn ? 'Instant SePay bank QR confirmation' : 'Quét QR chuyển khoản xác nhận giao dịch tức thì',
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <QrCode className="w-4 h-4 text-[#d4af5a] mt-0.5 shrink-0" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigateView('payment')}
+                className="relative overflow-hidden landing-btn-shimmer min-h-[48px] w-full rounded-xl bg-[#d4af5a] text-[#07060d] hover:opacity-90 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-opacity"
+              >
+                <span>{isEn ? 'View Token Packages' : 'Xem Bảng Gói Năng Lượng'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
           <div className="rounded-3xl border border-[#e2d6bc]/80 dark:border-white/[0.1] bg-[#fbf9f4]/78 dark:bg-[#0d0b16]/68 backdrop-blur-md p-6 sm:p-7 flex flex-col justify-between gap-6 transition-transform duration-300 hover:-translate-y-1">
             <div className="space-y-4">
@@ -2073,8 +2179,8 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
             </div>
             <p className="text-xs sm:text-sm leading-relaxed text-[#5e5374] dark:text-[#b4adc2] max-w-sm">
               {isEn
-                ? 'Interactive 3D Rider-Waite spreads paired with question-aligned AI reflection, Daily Oracle, and flexible BYOK or SePay access.'
-                : 'Không gian trải bài 78 lá Rider-Waite 3D kết hợp AI luận giải bám sát câu hỏi, Quẻ Ngày Mới và thanh toán SePay / BYOK minh bạch.'}
+                ? `Interactive 3D Rider-Waite spreads paired with question-aligned AI reflection, Daily Oracle, and ${freeReadingsLimit} free starter readings.`
+                : `Không gian trải bài 78 lá Rider-Waite 3D kết hợp AI luận giải bám sát câu hỏi, Quẻ Ngày Mới và ${freeReadingsLimit} lần trải bài miễn phí đầu tiên.`}
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e2d6bc] dark:border-white/10 text-[11px] font-medium text-[#5e5374] dark:text-[#b4adc2]">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -2105,15 +2211,17 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
                   {isEn ? 'Daily Oracle Card' : 'Quẻ Ngày Mới'}
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateView('payment')}
-                  className="hover:text-amber-700 dark:hover:text-[#d4af5a] cursor-pointer"
-                >
-                  {isEn ? 'Token Packages' : 'Gói Năng Lượng'}
-                </button>
-              </li>
+              {!packageSelectorHidden && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateView('payment')}
+                    className="hover:text-amber-700 dark:hover:text-[#d4af5a] cursor-pointer"
+                  >
+                    {isEn ? 'Token Packages' : 'Gói Năng Lượng'}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"

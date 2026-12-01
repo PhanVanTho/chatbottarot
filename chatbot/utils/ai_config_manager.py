@@ -45,6 +45,8 @@ class AiConfigManager:
             self._provider = os.environ.get("LLM_NAME", "gemini").lower().strip()
             if self._provider in ("openai", "gpt"):
                 self._model = os.environ.get("OPENAI_LLM_MODEL_NAME", "gpt-4o-mini").strip()
+            elif self._provider in ("deepseek", "deepseek-ai"):
+                self._model = os.environ.get("DEEPSEEK_LLM_MODEL_NAME", "deepseek-chat").strip()
             else:
                 self._model = os.environ.get("GOOGLE_LLM_MODEL_NAME", "gemini-2.5-flash-lite").strip()
 

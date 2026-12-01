@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect, Suspense } from 'react';
-import { User, ChatMessage, TarotRequest, View, TarotCard } from '../types';
+import { User, ChatMessage, TarotRequest, View, TarotCard, PaymentPackage, PaymentInvoice } from '../types';
 import { PolicyTabId } from '../utils/legalContent';
 import { api, API_ROOT } from '../api';
 import { isCosmosUiEnabled } from '../utils/env';
 import { validateQuestionInput } from '../utils/questionGuard';
 import AuthModal from './AuthModal';
+import PaymentInvoiceModal from './payment/PaymentInvoiceModal';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../contexts/LanguageContext';
 import ThemeLanguageControls from './ThemeLanguageControls';
@@ -14,7 +15,7 @@ import TarotInterpretationResult from './chat/TarotInterpretationResult';
 import Mystic3DLoadingState from './chat/Mystic3DLoadingState';
 import ErrorBoundary from './ErrorBoundary';
 import Footer from './Footer';
-import { PlusCircle, Sparkles, History as HistoryIcon, User as UserIcon, BookOpen, Layers, Sun, Volume2, VolumeX, Menu, Home } from 'lucide-react';
+import { PlusCircle, Sparkles, History as HistoryIcon, User as UserIcon, BookOpen, Layers, Sun, Volume2, VolumeX, Menu, Home, QrCode, X, KeyRound, Coins, ArrowRight } from 'lucide-react';
 import { soundManager } from '../utils/soundManager';
 
 const CosmosReading = React.lazy(() => import('./cosmos/CosmosReading'));
@@ -72,7 +73,24 @@ const ChatView: React.FC<ChatViewProps> = ({
 
   const [currentReadingCards, setCurrentReadingCards] = useState<string[]>([]);
   const [isSoundActive, setIsSoundActive] = useState<boolean>(!soundManager.getMuted());
+  const [exhaustedModalData, setExhaustedModalData] = useState<{
+    detail: string;
+    free_readings_limit: number;
+    current_balance: number;
+    pricing_options: PaymentPackage[];
+    bank_transfer_info?: {
+      method?: string;
+      sepay_enabled?: boolean;
+      bank_brand?: string;
+      account_number?: string;
+      account_holder?: string;
+    };
+  } | null>(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<PaymentInvoice | null>(null);
+  const [isCreatingInvoice, setIsCreatingInvoice] = useState(false);
+  const [paymentStatusMsg, setPaymentStatusMsg] = useState('');
   const cosmosUiActive = isCosmosUiEnabled();
+  const isEn = language === 'en';
 
   // Sync currentReading to sessionStorage
   useEffect(() => {
@@ -106,12 +124,69 @@ const ChatView: React.FC<ChatViewProps> = ({
     return () => window.removeEventListener('tarot:new-reading', handleNewReading);
   }, [onActiveCardChange]);
 
+  // Poll invoice status when user pays inline from the 4th-use bank transfer prompt
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined;
+    if (selectedInvoice) {
+      interval = setInterval(async () => {
+        try {
+          const res = await api.getPaymentStatus(selectedInvoice.payment_id);
+          if (res.status === 'completed') {
+            handleInlinePaymentSuccess(res.tokens);
+            clearInterval(interval);
+          }
+        } catch (err) {
+          console.error('Inline payment polling error', err);
+        }
+      }, 3000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [selectedInvoice]);
+
+  const handleInlinePaymentSuccess = async (tokens: number) => {
+    const msg = t('payment.success_toast').replace('{tokens}', String(tokens));
+    toast.success(msg, { duration: 5000 });
+    setPaymentStatusMsg(msg);
+    try {
+      sessionStorage.removeItem('tarot_free_trial_exhausted');
+      sessionStorage.removeItem('tarot_exhausted_payload');
+    } catch {
+      // ignore
+    }
+    window.dispatchEvent(new CustomEvent('tarot:payment-completed'));
+    try {
+      const updatedUser = await api.checkAuth();
+      onBalanceUpdate(updatedUser.token_balance);
+    } catch (err) {
+      console.error('Failed to refresh balance after top-up', err);
+    }
+    setTimeout(() => {
+      setSelectedInvoice(null);
+      setExhaustedModalData(null);
+      setPaymentStatusMsg('');
+    }, 2500);
+  };
+
+  const handleSelectTransferOption = async (packageId: number) => {
+    setIsCreatingInvoice(true);
+    try {
+      const invoice = await api.createInvoice(packageId);
+      setSelectedInvoice(invoice);
+    } catch (err: any) {
+      toast.error(err?.message || t('payment.pending_notice'));
+    } finally {
+      setIsCreatingInvoice(false);
+    }
+  };
+
   // Handle Tarot Form Submission
   const handleTarotSubmit = async (
     cards: string[],
     field: string,
     context: string,
-    customKeyType?: 'gemini' | 'openai',
+    customKeyType?: 'gemini' | 'openai' | 'deepseek',
     customApiKey?: string,
     formLanguage?: 'vi' | 'en'
   ) => {
@@ -183,8 +258,57 @@ const ChatView: React.FC<ChatViewProps> = ({
         scrollRef.current.scrollTop = 0;
       }
     } catch (error: any) {
-      toast.error(error.message);
       setCurrentReadingCards([]);
+      const isTrialExhaustedError =
+        error?.status === 402 ||
+        error?.code === 'FREE_TRIAL_EXHAUSTED' ||
+        error?.requires_bank_transfer === true;
+
+      if (isTrialExhaustedError) {
+        let pricingOptions: PaymentPackage[] = Array.isArray(error?.pricing_options)
+          ? error.pricing_options
+          : [];
+        if (pricingOptions.length === 0) {
+          try {
+            const pkgRes = await api.getPackages();
+            pricingOptions = pkgRes.packages || [];
+          } catch {
+            pricingOptions = [
+              { id: 1, name: isEn ? 'Starter Tier' : 'Mức cơ bản', tokens: 10, amount_vnd: 15000 },
+              { id: 2, name: isEn ? 'Standard Tier' : 'Mức khởi đầu', tokens: 50, amount_vnd: 50000 },
+              { id: 3, name: isEn ? 'Popular Tier' : 'Mức phổ biến', tokens: 150, amount_vnd: 100000 },
+            ];
+          }
+        }
+
+        const payload = {
+          detail:
+            error?.detail ||
+            error?.message ||
+            t('payment.trial_exhausted_banner'),
+          free_readings_limit: Number(error?.free_readings_limit || 3),
+          current_balance:
+            typeof error?.current_balance === 'number'
+              ? error.current_balance
+              : Number(user?.token_balance ?? 0),
+          pricing_options: pricingOptions,
+          bank_transfer_info: error?.bank_transfer_info,
+        };
+
+        try {
+          sessionStorage.setItem('tarot_free_trial_exhausted', '1');
+          sessionStorage.setItem('tarot_exhausted_payload', JSON.stringify(payload));
+        } catch {
+          // ignore
+        }
+        window.dispatchEvent(new CustomEvent('tarot:trial-exhausted', { detail: payload }));
+        if (typeof payload.current_balance === 'number') {
+          onBalanceUpdate(payload.current_balance);
+        }
+        setExhaustedModalData(payload);
+      } else {
+        toast.error(error?.message || (isEn ? 'Unable to submit reading' : 'Không thể gửi câu hỏi'));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -209,6 +333,147 @@ const ChatView: React.FC<ChatViewProps> = ({
   const brandTitleMatch = fullBrandTitle.match(/^(.+?)\s*([-–—]\s*.+)$/);
   const mainBrandTitle = brandTitleMatch ? brandTitleMatch[1] : fullBrandTitle;
   const subBrandTitle = brandTitleMatch ? ` ${brandTitleMatch[2]}` : '';
+
+  const renderTopupModals = () => (
+    <>
+      {exhaustedModalData && !selectedInvoice && (
+        <div className="fixed inset-0 z-[75] bg-[#1e1435]/65 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="trial-exhausted-title"
+            className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl border border-[#e2d6bc] dark:border-[#d4af5a]/35 bg-[#fbf9f4] dark:bg-[#0e0c18] text-[#1e1435] dark:text-[#f2ede4] shadow-2xl p-5 sm:p-7 space-y-5"
+          >
+            <button
+              type="button"
+              onClick={() => setExhaustedModalData(null)}
+              aria-label={isEn ? 'Close' : 'Đóng'}
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-xl text-[#5e5374] dark:text-[#b4adc2] hover:text-[#1e1435] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="space-y-2.5 pr-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/12 dark:bg-[#d4af5a]/15 border border-[#b45309]/30 dark:border-[#d4af5a]/40 text-[#b45309] dark:text-[#d4af5a] text-xs font-bold">
+                <QrCode className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {isEn
+                    ? `${exhaustedModalData.free_readings_limit} Free Uses Completed`
+                    : `Đã hết ${exhaustedModalData.free_readings_limit} lần trải bài miễn phí`}
+                </span>
+              </div>
+              <h3 id="trial-exhausted-title" className="text-xl sm:text-2xl font-serif font-bold">
+                {t('payment.transfer_guide_title')}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#5e5374] dark:text-[#b4adc2] leading-relaxed">
+                {exhaustedModalData.detail}
+              </p>
+            </div>
+
+            <div className="rounded-2xl p-3.5 sm:p-4 bg-[#f8f6f0] dark:bg-white/[0.04] border border-[#e2d6bc] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2">
+                <Coins className="w-4 h-4 text-[#b45309] dark:text-[#d4af5a] shrink-0" />
+                <span className="text-[#5e5374] dark:text-[#b4adc2]">
+                  {t('payment.current_balance')}:
+                </span>
+                <strong className="text-[#b45309] dark:text-[#d4af5a] tabular-nums">
+                  {Number(exhaustedModalData.current_balance ?? 0).toFixed(2)} Tokens
+                </strong>
+              </div>
+              {exhaustedModalData.bank_transfer_info?.account_number && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#5e5374] dark:text-[#b4adc2]">
+                  <span>
+                    {exhaustedModalData.bank_transfer_info.bank_brand}:{' '}
+                    <strong className="font-mono text-[#1e1435] dark:text-[#f2ede4]">
+                      {exhaustedModalData.bank_transfer_info.account_number}
+                    </strong>
+                  </span>
+                  {exhaustedModalData.bank_transfer_info.account_holder && (
+                    <span className="uppercase font-semibold text-[#1e1435] dark:text-[#f2ede4]">
+                      {exhaustedModalData.bank_transfer_info.account_holder}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#5e5374] dark:text-[#b4adc2]">
+                {t('payment.choose_amount_label')}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {exhaustedModalData.pricing_options.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isCreatingInvoice}
+                    onClick={() => handleSelectTransferOption(opt.id)}
+                    className="min-h-[76px] p-4 rounded-2xl border border-[#e2d6bc] dark:border-[#d4af5a]/30 bg-white/80 dark:bg-white/[0.04] hover:border-[#b45309] dark:hover:border-[#d4af5a] hover:bg-[#b45309]/[0.05] dark:hover:bg-[#d4af5a]/10 text-left flex items-center justify-between gap-3 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#5e5374] dark:text-[#b4adc2] truncate">
+                        {opt.name}
+                      </p>
+                      <p className="text-lg font-bold text-[#b45309] dark:text-[#d4af5a] tabular-nums">
+                        +{opt.tokens} Tokens
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] text-xs font-bold tabular-nums">
+                        {Number(opt.amount_vnd || 0).toLocaleString(isEn ? 'en-US' : 'vi-VN')}đ
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-[#e2d6bc] dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setExhaustedModalData(null);
+                  toast(
+                    isEn
+                      ? 'Open Energy Source in the spread dock to enter your Gemini or OpenAI Key.'
+                      : 'Chọn mục Nguồn năng lượng ngay trong khung trải bài để nhập Gemini / OpenAI Key cá nhân.'
+                  );
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#e2d6bc] dark:border-white/15 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <KeyRound className="w-4 h-4 text-[#b45309] dark:text-[#d4af5a] shrink-0" />
+                <span>{isEn ? 'Use Personal Key (BYOK)' : 'Dùng Key Cá Nhân (BYOK)'}</span>
+              </button>
+
+              {onNavigateView && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExhaustedModalData(null);
+                    onNavigateView('payment');
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl border border-[#b45309]/35 dark:border-[#d4af5a]/35 bg-[#b45309]/10 dark:bg-[#d4af5a]/10 hover:bg-[#b45309]/20 dark:hover:bg-[#d4af5a]/20 text-[#b45309] dark:text-[#d4af5a] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <span>{isEn ? 'Open Full Transfer Page' : 'Mở Trang Chuyển Khoản Đầy Đủ'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedInvoice && (
+        <PaymentInvoiceModal
+          invoice={selectedInvoice}
+          onClose={() => setSelectedInvoice(null)}
+          onSuccess={handleInlinePaymentSuccess}
+          statusMsg={paymentStatusMsg}
+        />
+      )}
+    </>
+  );
 
   const isFullViewportCosmos = cosmosUiActive && !currentReading && !isLoading;
 
@@ -241,6 +506,8 @@ const ChatView: React.FC<ChatViewProps> = ({
             />
           </Suspense>
         </ErrorBoundary>
+
+        {renderTopupModals()}
 
         {showAuthModal && (
           <AuthModal
@@ -354,13 +621,18 @@ const ChatView: React.FC<ChatViewProps> = ({
 
           {/* User Token Balance */}
           {user && (
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-purple-100 dark:bg-purple-900/30 px-2.5 sm:px-3 py-1.5 rounded-full border border-purple-400/40 dark:border-purple-500/30 shadow-sm whitespace-nowrap shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigateView?.('payment')}
+              title={isEn ? 'View balance & transfer top-up' : 'Xem số dư & nạp chuyển khoản'}
+              className="flex items-center gap-1.5 sm:gap-2 bg-purple-100 dark:bg-purple-900/30 hover:border-amber-500/60 px-2.5 sm:px-3 py-1.5 rounded-full border border-purple-400/40 dark:border-purple-500/30 shadow-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
               <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(168,85,247,0.8)] shrink-0"></div>
-              <span className="text-xs md:text-sm font-bold text-purple-900 dark:text-purple-200 whitespace-nowrap">
+              <span className="text-xs md:text-sm font-bold text-purple-900 dark:text-purple-200 whitespace-nowrap tabular-nums">
                 {(user.token_balance ?? 0).toFixed(2)}
                 <span className="hidden sm:inline"> {t('tokens')}</span>
               </span>
-            </div>
+            </button>
           )}
         </div>
       </header>
@@ -491,6 +763,8 @@ const ChatView: React.FC<ChatViewProps> = ({
           )}
         </div>
       )}
+
+      {renderTopupModals()}
 
       {/* Auth Modal */}
       {showAuthModal && (

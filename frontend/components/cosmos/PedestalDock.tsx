@@ -23,12 +23,12 @@ interface PedestalDockProps {
   isShuffling: boolean;
   isDeckReady: boolean;
   keyMode: 'system' | 'custom';
-  customProvider: 'gemini' | 'openai';
+  customProvider: 'gemini' | 'openai' | 'deepseek';
   customApiKey: string;
   showByokPanel: boolean;
   onToggleByokPanel: () => void;
   onKeyModeChange: (mode: 'system' | 'custom') => void;
-  onProviderChange: (provider: 'gemini' | 'openai') => void;
+  onProviderChange: (provider: 'gemini' | 'openai' | 'deepseek') => void;
   onApiKeyChange: (key: string) => void;
   onSelectField: (field: string) => void;
   onContextChange: (text: string) => void;
@@ -80,9 +80,10 @@ export const PedestalDock: React.FC<PedestalDockProps> = ({
     { value: 'Tâm lý', label: language === 'en' ? 'Soul' : 'Tâm lý' },
   ];
 
-  const providerOptions: ListboxOption<'gemini' | 'openai'>[] = [
+  const providerOptions: ListboxOption<'gemini' | 'openai' | 'deepseek'>[] = [
     { value: 'gemini', label: 'Google Gemini (2.5 Flash Lite)' },
     { value: 'openai', label: 'OpenAI (GPT-4o Mini)' },
+    { value: 'deepseek', label: 'DeepSeek (deepseek-chat)' },
   ];
 
   const pickedCount = pickedIndices.length;
@@ -401,6 +402,8 @@ export const PedestalDock: React.FC<PedestalDockProps> = ({
                     placeholder={
                       customProvider === 'gemini'
                         ? 'Gemini API Key (AIzaSy...)'
+                        : customProvider === 'deepseek'
+                        ? 'DeepSeek API Key (sk-...)'
                         : 'OpenAI API Key (sk-...)'
                     }
                     className="w-full min-h-[44px] pl-3.5 pr-11 rounded-xl border border-[var(--cosmos-line)] bg-[var(--cosmos-input-bg)] text-[var(--cosmos-ink)] placeholder:text-[var(--cosmos-muted)] text-xs font-mono outline-none focus:border-[var(--cosmos-accent)]"

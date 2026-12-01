@@ -104,59 +104,82 @@ class ProactiveGeminiKeyManager:
             return
         self._lock = threading.Lock()
         self.keys_state: List[KeyState] = []
+        self.provider_keys_state: Dict[str, List[KeyState]] = {
+            "gemini": [],
+            "openai": [],
+            "deepseek": [],
+        }
         self._round_robin_idx: int = 0
         self.reload_keys()
         self._initialized = True
 
+    def _normalize_provider(self, provider: str) -> str:
+        p = (provider or "gemini").lower().strip()
+        if p in ("gemini", "google"):
+            return "gemini"
+        if p in ("openai", "gpt"):
+            return "openai"
+        if p in ("deepseek", "deepseek-ai"):
+            return "deepseek"
+        return p
+
+    def _iter_all_states(self) -> List[KeyState]:
+        all_states: List[KeyState] = []
+        seen_ids = set()
+        for plist in self.provider_keys_state.values():
+            for st in plist:
+                if id(st) not in seen_ids:
+                    seen_ids.add(id(st))
+                    all_states.append(st)
+        for st in self.keys_state:
+            if id(st) not in seen_ids:
+                seen_ids.add(id(st))
+                all_states.append(st)
+        return all_states
+
     def reload_keys(self) -> None:
         """
-        Nạp lại danh sách key từ Database SQLite (ai_keys) hoặc fallback .env.
+        Nạp lại danh sách key từ Database SQLite (ai_keys) hoặc fallback .env cho Gemini / OpenAI / DeepSeek.
         Bảo toàn trạng thái requests_window, daily_count và cooldown_until của các key đang chạy.
         """
         from app.models.base_db import UserDB
         from app.security.crypto import decrypt_api_key
 
-        new_key_items: List[Dict] = []
-        source_desc = "Database"
+        grouped_items: Dict[str, List[Dict]] = {"gemini": [], "openai": [], "deepseek": []}
 
         try:
             db = UserDB()
-            db_keys = db.get_active_ai_keys(provider="gemini")
+            db_keys = db.get_active_ai_keys()
             db.close()
             for row in db_keys:
+                prov = self._normalize_provider(row.get("provider", "gemini"))
                 raw = decrypt_api_key(row.get("encrypted_key", ""))
                 if raw and raw.strip():
-                    new_key_items.append({
+                    grouped_items.setdefault(prov, []).append({
                         "key": raw.strip(),
                         "db_id": row["id"],
-                        "key_name": row.get("key_name", "Gemini Key"),
-                        "provider": row.get("provider", "gemini"),
+                        "key_name": row.get("key_name", f"{prov.title()} Key"),
+                        "provider": prov,
                         "rpm_limit": row.get("rpm_limit") or self.SAFETY_RPM_LIMIT,
                         "rpd_limit": row.get("rpd_limit") or self.SAFETY_RPD_LIMIT,
                     })
         except Exception as e:
             logger.warning(f"[KeyManager] Lỗi đọc ai_keys từ DB: {e}")
 
-        # Fallback an toàn sang biến môi trường nếu DB chưa cấu hình key
-        if not new_key_items:
-            source_desc = ".env"
+        # Fallback .env cho Gemini (chỉ khi DB chưa có Gemini key)
+        if not grouped_items["gemini"]:
             raw_keys = os.environ.get("GEMINI_API_KEYS", "").strip()
-            parsed_keys: List[str] = []
-
-            if raw_keys:
-                parsed_keys = [k.strip() for k in raw_keys.split(",") if k.strip()]
-
+            parsed_keys: List[str] = [k.strip() for k in raw_keys.split(",") if k.strip()] if raw_keys else []
             if not parsed_keys:
                 fallback = os.environ.get("KEY_API_GOOGLE", "").strip()
                 if fallback:
                     parsed_keys = [fallback]
 
-            # Loại bỏ trùng lặp giữ nguyên thứ tự
             seen = set()
             for idx, k in enumerate(parsed_keys, 1):
                 if k not in seen:
                     seen.add(k)
-                    new_key_items.append({
+                    grouped_items["gemini"].append({
                         "key": k,
                         "db_id": None,
                         "key_name": f"Gemini Env #{idx}",
@@ -165,69 +188,114 @@ class ProactiveGeminiKeyManager:
                         "rpd_limit": self.SAFETY_RPD_LIMIT,
                     })
 
+        # Fallback .env cho OpenAI
+        if not grouped_items["openai"]:
+            oai_key = os.environ.get("KEY_API_OPENAI", "").strip()
+            if oai_key:
+                grouped_items["openai"].append({
+                    "key": oai_key,
+                    "db_id": None,
+                    "key_name": "OpenAI Env #1",
+                    "provider": "openai",
+                    "rpm_limit": 60,
+                    "rpd_limit": 5000,
+                })
+
+        # Fallback .env cho DeepSeek
+        if not grouped_items["deepseek"]:
+            raw_ds = os.environ.get("DEEPSEEK_API_KEYS", "").strip()
+            parsed_ds: List[str] = [k.strip() for k in raw_ds.split(",") if k.strip()] if raw_ds else []
+            if not parsed_ds:
+                for env_name in ("DEEPSEEK_API_KEY", "KEY_API_DEEPSEEK"):
+                    val = os.environ.get(env_name, "").strip()
+                    if val:
+                        parsed_ds.append(val)
+                        break
+            seen_ds = set()
+            for idx, k in enumerate(parsed_ds, 1):
+                if k not in seen_ds:
+                    seen_ds.add(k)
+                    grouped_items["deepseek"].append({
+                        "key": k,
+                        "db_id": None,
+                        "key_name": f"DeepSeek Env #{idx}",
+                        "provider": "deepseek",
+                        "rpm_limit": 60,
+                        "rpd_limit": 10000,
+                    })
+
         with self._lock:
-            # Tạo map key cũ để bảo tồn trạng thái runtime
-            old_map = {s.key: s for s in self.keys_state}
-            updated_states: List[KeyState] = []
+            old_map = {s.key: s for s in self._iter_all_states()}
+            new_provider_map: Dict[str, List[KeyState]] = {}
 
-            for item in new_key_items:
-                raw_k = item["key"]
-                if raw_k in old_map:
-                    s = old_map[raw_k]
-                    s.db_id = item["db_id"]
-                    s.key_name = item["key_name"]
-                    s.provider = item["provider"]
-                    s.rpm_limit = item["rpm_limit"]
-                    s.rpd_limit = item["rpd_limit"]
-                    updated_states.append(s)
-                else:
-                    new_state = KeyState(
-                        key=raw_k,
-                        db_id=item["db_id"],
-                        key_name=item["key_name"],
-                        provider=item["provider"],
-                        rpm_limit=item["rpm_limit"],
-                        rpd_limit=item["rpd_limit"],
-                    )
-                    updated_states.append(new_state)
+            for prov, items in grouped_items.items():
+                states_for_prov: List[KeyState] = []
+                for item in items:
+                    raw_k = item["key"]
+                    if raw_k in old_map:
+                        s = old_map[raw_k]
+                        s.db_id = item["db_id"]
+                        s.key_name = item["key_name"]
+                        s.provider = item["provider"]
+                        s.rpm_limit = item["rpm_limit"]
+                        s.rpd_limit = item["rpd_limit"]
+                        states_for_prov.append(s)
+                    else:
+                        states_for_prov.append(
+                            KeyState(
+                                key=raw_k,
+                                db_id=item["db_id"],
+                                key_name=item["key_name"],
+                                provider=item["provider"],
+                                rpm_limit=item["rpm_limit"],
+                                rpd_limit=item["rpd_limit"],
+                            )
+                        )
+                new_provider_map[prov] = states_for_prov
 
-            self.keys_state = updated_states
+            self.provider_keys_state = new_provider_map
+            # Giữ nguyên self.keys_state cho Gemini để tương thích ngược toàn bộ caller & test cũ
+            self.keys_state = new_provider_map.get("gemini", [])
+
             if not self.keys_state:
                 logger.warning("[WARN] No active Gemini API keys configured (checked database ai_keys and .env).")
             else:
-                logger.info(
-                    f"[KeyManager] Đã nạp thành công {len(self.keys_state)} Gemini API Keys trong RAM "
-                    f"(Nguồn: {source_desc})."
-                )
+                logger.info(f"[KeyManager] Đã nạp {len(self.keys_state)} Gemini API Keys trong RAM.")
+            if new_provider_map.get("deepseek"):
+                logger.info(f"[KeyManager] Đã nạp {len(new_provider_map['deepseek'])} DeepSeek API Keys trong RAM.")
 
     def load_keys(self) -> None:
         """Alias cho reload_keys."""
         self.reload_keys()
 
-    def get_best_available_key(self) -> Tuple[str, KeyState]:
+    def get_best_available_key(self, provider: str = "gemini") -> Tuple[str, KeyState]:
         """
-        Chọn key tốt nhất theo thuật toán:
+        Chọn key tốt nhất cho nhà cung cấp chỉ định ('gemini' | 'openai' | 'deepseek'):
         1. Dọn dẹp timestamp cũ hơn 60s.
         2. Lọc các key không cooldown, RPM < rpm_limit, RPD < rpd_limit.
-        3. Chọn key có RPM thấp nhất (Least-Loaded).
-        4. Nếu bằng nhau, chọn key có lượt dùng ngày ít hơn.
-        5. Nếu tất cả đều chạm trần RPM, tính thời gian chờ ngắn nhất để giải phóng slot.
+        3. Chọn key có RPM thấp nhất (Least-Loaded) và lượt ngày ít nhất.
         """
         now = time.time()
         today = datetime.utcnow().date()
+        norm_provider = self._normalize_provider(provider)
 
         with self._lock:
-            if not self.keys_state:
-                raise RuntimeError("Hệ thống chưa cấu hình Gemini API Key nào khả dụng!")
+            target_states = (
+                self.keys_state
+                if norm_provider == "gemini"
+                else self.provider_keys_state.get(norm_provider, [])
+            )
+            if not target_states:
+                raise RuntimeError(f"Hệ thống chưa cấu hình {norm_provider.upper()} API Key nào khả dụng!")
 
             # Dọn dẹp và reset cho từng key
-            for state in self.keys_state:
+            for state in target_states:
                 state.clean_window(now)
                 state.check_and_reset_daily(today)
 
             # Lọc các key đạt điều kiện an toàn
             available: List[KeyState] = []
-            for state in self.keys_state:
+            for state in target_states:
                 if state.is_in_cooldown(now):
                     continue
                 if state.current_rpm >= state.rpm_limit:
@@ -237,26 +305,17 @@ class ProactiveGeminiKeyManager:
                 available.append(state)
 
             if available:
-                # Sắp xếp ưu tiên:
-                # 1. RPM thấp nhất (Least-Loaded)
-                # 2. Số request ngày ít nhất
                 available.sort(key=lambda s: (s.current_rpm, s.daily_count))
                 chosen = available[0]
-                
-                logger.debug(
-                    f"[KeyManager] Đã cấp key {chosen.masked_key()} "
-                    f"(Hiện tại: {chosen.current_rpm}/{chosen.rpm_limit} RPM, {chosen.daily_count} RPD)."
-                )
                 return chosen.key, chosen
 
             # Kịch bản tất cả các key đang chạm ngưỡng RPM:
-            active_keys = [s for s in self.keys_state if not s.is_in_cooldown(now)]
+            active_keys = [s for s in target_states if not s.is_in_cooldown(now)]
             if not active_keys:
-                # Tất cả đều đang bị cooldown -> Cưỡng chế phục hồi key sớm nhất
-                chosen = min(self.keys_state, key=lambda s: s.cooldown_until)
+                chosen = min(target_states, key=lambda s: s.cooldown_until)
                 chosen.cooldown_until = 0.0
                 logger.warning(
-                    f"[KeyManager] Tất cả key đang trong cooldown. Cưỡng chế phục hồi key {chosen.masked_key()}."
+                    f"[KeyManager] Tất cả key {norm_provider} đang cooldown. Cưỡng chế phục hồi {chosen.masked_key()}."
                 )
                 return chosen.key, chosen
 
@@ -292,7 +351,7 @@ class ProactiveGeminiKeyManager:
         now = time.time()
         today = datetime.utcnow().date()
         with self._lock:
-            for state in self.keys_state:
+            for state in self._iter_all_states():
                 if state.key == key_str:
                     state.clean_window(now)
                     state.check_and_reset_daily(today)
@@ -312,7 +371,7 @@ class ProactiveGeminiKeyManager:
         """Đưa key vào cooldown 5 phút nếu gặp lỗi 429 hoặc lỗi xác thực."""
         now = time.time()
         with self._lock:
-            for state in self.keys_state:
+            for state in self._iter_all_states():
                 if state.key == key_str:
                     state.total_errors += 1
                     state.cooldown_until = now + self.COOLDOWN_SECONDS
@@ -330,7 +389,7 @@ class ProactiveGeminiKeyManager:
         today = datetime.utcnow().date()
         with self._lock:
             telemetry: Dict[str, Dict] = {}
-            for s in self.keys_state:
+            for s in self._iter_all_states():
                 s.clean_window(now)
                 s.check_and_reset_daily(today)
                 data = {

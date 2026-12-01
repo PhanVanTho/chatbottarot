@@ -12,6 +12,21 @@ const getHeaders = () => {
   };
 };
 
+const buildHttpError = (responseStatus: number, errBody: any, fallbackMessage: string): any => {
+  const error: any = new Error(errBody?.detail || fallbackMessage);
+  error.status = responseStatus;
+  error.detail = errBody?.detail || fallbackMessage;
+  error.code = errBody?.code;
+  error.requires_bank_transfer = errBody?.requires_bank_transfer;
+  error.free_readings_limit = errBody?.free_readings_limit;
+  error.current_balance = errBody?.current_balance;
+  error.package_selector_hidden = errBody?.package_selector_hidden;
+  error.pricing_options = errBody?.pricing_options;
+  error.bank_transfer_info = errBody?.bank_transfer_info;
+  error.response = { status: responseStatus, data: errBody };
+  return error;
+};
+
 export const api = {
   // Auth
   async login(formData: FormData): Promise<AuthResponse> {
@@ -219,8 +234,8 @@ export const api = {
       body: JSON.stringify(request),
     });
     if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.detail || 'Không thể gửi tin nhắn');
+      const err = await response.json().catch(() => ({}));
+      throw buildHttpError(response.status, err, 'Không thể gửi tin nhắn');
     }
     return response.json();
   },
@@ -266,6 +281,9 @@ export const api = {
     site_title: string;
     maintenance_banner_enabled?: boolean;
     maintenance_banner_text?: string;
+    package_selector_hidden_by_default?: boolean;
+    free_readings_limit?: number;
+    signup_bonus_tokens?: number;
   }> {
     const response = await fetch(`${BASE_URL}/config`);
     if (!response.ok) throw new Error('Không thể tải cấu hình website');
@@ -336,7 +354,7 @@ export const api = {
     }
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
-      throw new Error(err.detail || 'Không thể gửi câu hỏi tiếp nối');
+      throw buildHttpError(response.status, err, 'Không thể gửi câu hỏi tiếp nối');
     }
     return response.json();
   },
@@ -515,6 +533,8 @@ export const api = {
     no_answer_fallback: string,
     rate_per_1000: number,
     signup_bonus_tokens?: number,
+    package_selector_hidden_by_default?: boolean,
+    hide_packages_ui?: boolean,
     maintenance_banner_enabled?: boolean,
     maintenance_banner_text?: string,
     google_auth_enabled?: boolean,
@@ -562,6 +582,8 @@ export const api = {
     seo_author?: string,
     no_answer_fallback?: string,
     signup_bonus_tokens?: number,
+    package_selector_hidden_by_default?: boolean,
+    hide_packages_ui?: boolean,
     maintenance_banner_enabled?: boolean,
     maintenance_banner_text?: string,
     google_auth_enabled?: boolean,

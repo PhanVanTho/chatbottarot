@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, View } from '../types';
-import { API_ROOT } from '../api';
+import { api, API_ROOT } from '../api';
 import { Sparkles, ShieldCheck, X } from 'lucide-react';
 import { PolicyTabId } from '../utils/legalContent';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -33,7 +33,50 @@ const Sidebar: React.FC<SidebarProps> = ({
   onOpenAuth,
 }) => {
   const [imgError, setImgError] = React.useState(false);
+  const [packageSelectorHidden, setPackageSelectorHidden] = useState(true);
+  const [trialExhaustedFlag, setTrialExhaustedFlag] = useState(() => {
+    try {
+      return sessionStorage.getItem('tarot_free_trial_exhausted') === '1';
+    } catch {
+      return false;
+    }
+  });
   const { t, language } = useLanguage();
+
+  useEffect(() => {
+    api
+      .getSiteConfig()
+      .then((cfg) => {
+        if (typeof cfg?.package_selector_hidden_by_default === 'boolean') {
+          setPackageSelectorHidden(cfg.package_selector_hidden_by_default);
+        }
+      })
+      .catch(() => {
+        // Fallback to hidden by default
+      });
+
+    const onConfigUpdated = (ev: any) => {
+      if (typeof ev?.detail?.package_selector_hidden_by_default === 'boolean') {
+        setPackageSelectorHidden(ev.detail.package_selector_hidden_by_default);
+      }
+    };
+    const onTrialExhausted = () => setTrialExhaustedFlag(true);
+    const onPaymentCompleted = () => setTrialExhaustedFlag(false);
+
+    window.addEventListener('tarot:site-config-updated', onConfigUpdated);
+    window.addEventListener('tarot:trial-exhausted', onTrialExhausted);
+    window.addEventListener('tarot:payment-completed', onPaymentCompleted);
+    return () => {
+      window.removeEventListener('tarot:site-config-updated', onConfigUpdated);
+      window.removeEventListener('tarot:trial-exhausted', onTrialExhausted);
+      window.removeEventListener('tarot:payment-completed', onPaymentCompleted);
+    };
+  }, []);
+
+  const isTrialExhausted = Boolean(
+    user && ((user.token_balance ?? 0) <= 0.25 || trialExhaustedFlag)
+  );
+  const showPaymentNav = !packageSelectorHidden || isTrialExhausted;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,11 +109,19 @@ const Sidebar: React.FC<SidebarProps> = ({
       label: t('nav.history'),
       icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
     },
-    {
-      id: 'payment' as View,
-      label: t('navEnergy'),
-      icon: 'M13 10V3L4 14h7v7l9-11h-7z',
-    },
+    ...(showPaymentNav
+      ? [
+          {
+            id: 'payment' as View,
+            label: !packageSelectorHidden
+              ? t('navEnergy')
+              : language === 'en'
+              ? 'Bank Transfer Top-Up'
+              : 'Nạp Chuyển Khoản',
+            icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+          },
+        ]
+      : []),
     ...(user?.is_admin
       ? [
           {

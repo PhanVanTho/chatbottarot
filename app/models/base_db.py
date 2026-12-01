@@ -415,10 +415,24 @@ class BaseDB:
         """)
         
         # Initialize default settings if not exists
+        default_bonus_str = str(settings.DEFAULT_SIGNUP_BONUS_TOKENS)
+        hidden_pkg_flag = "1" if settings.PACKAGE_SELECTOR_HIDDEN_BY_DEFAULT else "0"
         self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('rate_per_1000', '1.0')")
         self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('logo_url', '')")
         self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('site_title', 'Tarot Talk')")
-        self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('signup_bonus_tokens', '1.0')")
+        self.cursor.execute(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES ('signup_bonus_tokens', ?)",
+            (default_bonus_str,),
+        )
+        # Nâng cấp an toàn giá trị mặc định cũ '1.0' lên mức đủ 3 lượt miễn phí nếu chưa từng đổi
+        self.cursor.execute(
+            "UPDATE settings SET value = ? WHERE key = 'signup_bonus_tokens' AND value = '1.0'",
+            (default_bonus_str,),
+        )
+        self.cursor.execute(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES ('package_selector_hidden_by_default', ?)",
+            (hidden_pkg_flag,),
+        )
         self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('maintenance_banner_enabled', '0')")
         self.cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('maintenance_banner_text', '')")
         
@@ -666,6 +680,8 @@ class BaseDB:
         if not model:
             if provider in ("openai", "gpt"):
                 model = os.environ.get("OPENAI_LLM_MODEL_NAME", "gpt-4o-mini").strip()
+            elif provider in ("deepseek", "deepseek-ai"):
+                model = os.environ.get("DEEPSEEK_LLM_MODEL_NAME", "deepseek-chat").strip()
             else:
                 model = os.environ.get("GOOGLE_LLM_MODEL_NAME", "gemini-2.5-flash-lite").strip()
 
@@ -1423,6 +1439,24 @@ class UserDB(BaseDB):
     def get_user(self, user_id: int):
         return self.get_user_by_id(user_id)
 
+    def get_effective_signup_bonus_tokens(self) -> float:
+        """
+        Trả về số điểm thưởng đăng ký mới, luôn đảm bảo tối thiểu đủ cho 3 lượt sử dụng miễn phí.
+        """
+        floor_tokens = float(settings.DEFAULT_SIGNUP_BONUS_TOKENS)
+        raw = self.get_setting("signup_bonus_tokens", str(floor_tokens))
+        try:
+            val = float(raw)
+        except Exception:
+            val = floor_tokens
+        return max(val, floor_tokens)
+
+    def is_package_selector_hidden(self) -> bool:
+        """Cờ ẩn giao diện chọn gói thanh toán mặc định ở phía client."""
+        default_flag = "1" if settings.PACKAGE_SELECTOR_HIDDEN_BY_DEFAULT else "0"
+        raw = str(self.get_setting("package_selector_hidden_by_default", default_flag)).strip().lower()
+        return raw in ("1", "true", "yes", "on")
+
     def add(self, username, password, email, is_admin=0, bonus_tokens=None, email_verified=1):
         # Generate Gravatar URL if no picture_url is provided
         import hashlib
@@ -1431,11 +1465,7 @@ class UserDB(BaseDB):
         picture_url = f"https://www.gravatar.com/avatar/{email_hash}?d=identicon"
         
         if bonus_tokens is None:
-            bonus_str = self.get_setting("signup_bonus_tokens", "1.0")
-            try:
-                bonus = float(bonus_str)
-            except Exception:
-                bonus = 1.0
+            bonus = self.get_effective_signup_bonus_tokens()
         else:
             bonus = float(bonus_tokens)
 
@@ -1494,11 +1524,7 @@ class UserDB(BaseDB):
                 picture_url = f"https://www.gravatar.com/avatar/{email_hash}?d=identicon"
 
             if bonus_tokens is None:
-                bonus_str = self.get_setting("signup_bonus_tokens", "1.0")
-                try:
-                    bonus = float(bonus_str)
-                except Exception:
-                    bonus = 1.0
+                bonus = self.get_effective_signup_bonus_tokens()
             else:
                 bonus = float(bonus_tokens)
 

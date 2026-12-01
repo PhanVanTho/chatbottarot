@@ -47,7 +47,7 @@ const AiKeysTab: React.FC = () => {
 
   // Dynamic AI Model Switcher State (v2.7.0)
   const [modelConfig, setModelConfig] = useState<AiModelConfigResponse | null>(null);
-  const [selectedProvider, setSelectedProvider] = useState<'gemini' | 'openai'>('gemini');
+  const [selectedProvider, setSelectedProvider] = useState<'gemini' | 'openai' | 'deepseek'>('gemini');
   const [selectedModel, setSelectedModel] = useState<string>('gemini-2.5-flash-lite');
   const [isCustomModel, setIsCustomModel] = useState<boolean>(false);
   const [customModelName, setCustomModelName] = useState<string>('');
@@ -73,7 +73,7 @@ const AiKeysTab: React.FC = () => {
     try {
       const res = await api.adminGetAiModelConfig();
       setModelConfig(res);
-      const prov = (res.provider as 'gemini' | 'openai') || 'gemini';
+      const prov = (res.provider as 'gemini' | 'openai' | 'deepseek') || 'gemini';
       setSelectedProvider(prov);
       setTemperature(res.temperature ?? 0.7);
       setMaxTokens(res.max_tokens ?? 4096);
@@ -99,12 +99,15 @@ const AiKeysTab: React.FC = () => {
     fetchModelConfig();
   }, []);
 
-  const handleProviderSwitch = (prov: 'gemini' | 'openai') => {
+  const handleProviderSwitch = (prov: 'gemini' | 'openai' | 'deepseek') => {
     setSelectedProvider(prov);
     setModelTestResult(null);
     const presets = modelConfig?.available_models?.[prov] || [];
     if (presets.length > 0) {
       setSelectedModel(presets[0].id);
+      setIsCustomModel(false);
+    } else if (prov === 'deepseek') {
+      setSelectedModel('deepseek-chat');
       setIsCustomModel(false);
     }
   };
@@ -277,7 +280,7 @@ const AiKeysTab: React.FC = () => {
             </span>
           </div>
           <h2 className="text-xl font-black text-white flex items-center gap-2">
-            Quản Lý Hồ Chứa AI Key Gemini 2.5 & OpenAI
+            Quản Lý Hồ Chứa AI Key Gemini, OpenAI & DeepSeek
           </h2>
           <p className="text-xs text-stone-400 mt-1">
             Toàn bộ API Key được mã hóa đối xứng Fernet trong Database. Sliding Window điều phối luân phiên &lt; 10 RPM tránh triệt để lỗi HTTP 429.
@@ -347,30 +350,42 @@ const AiKeysTab: React.FC = () => {
                 {modelConfig?.key_counts?.[selectedProvider] ?? 0} Keys sẵn sàng
               </span>
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => handleProviderSwitch('gemini')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   selectedProvider === 'gemini'
                     ? 'bg-purple-900/60 border-purple-500 text-purple-200 shadow-md shadow-purple-900/30'
                     : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-300'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-purple-400"></span>
-                Google Gemini
+                <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0"></span>
+                <span className="truncate">Gemini</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleProviderSwitch('openai')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   selectedProvider === 'openai'
                     ? 'bg-emerald-900/60 border-emerald-500 text-emerald-200 shadow-md shadow-emerald-900/30'
                     : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-300'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                OpenAI
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span className="truncate">OpenAI</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleProviderSwitch('deepseek')}
+                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  selectedProvider === 'deepseek'
+                    ? 'bg-sky-900/60 border-sky-400 text-sky-200 shadow-md shadow-sky-900/30'
+                    : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-300'
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                <span className="truncate">DeepSeek</span>
               </button>
             </div>
           </div>
@@ -591,9 +606,11 @@ const AiKeysTab: React.FC = () => {
                           <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase ${
                             k.provider === 'gemini' 
                               ? 'bg-gradient-to-br from-purple-900 to-indigo-900 text-purple-300 border border-purple-700/50' 
+                              : k.provider === 'deepseek'
+                              ? 'bg-sky-950 text-sky-300 border border-sky-700/50'
                               : 'bg-emerald-950 text-emerald-300 border border-emerald-700/50'
                           }`}>
-                            {k.provider === 'gemini' ? 'G' : 'AI'}
+                            {k.provider === 'gemini' ? 'G' : k.provider === 'deepseek' ? 'DS' : 'AI'}
                           </div>
                           <div>
                             <div className="font-bold text-white flex items-center gap-1.5">
@@ -728,11 +745,11 @@ const AiKeysTab: React.FC = () => {
                 <label className="block text-xs font-semibold text-stone-300 mb-1.5">
                   Nhà cung cấp (Provider)
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setFormProvider('gemini')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       formProvider === 'gemini' 
                         ? 'bg-purple-900/60 border-purple-500 text-purple-200' 
                         : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
@@ -743,13 +760,24 @@ const AiKeysTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setFormProvider('openai')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       formProvider === 'openai' 
                         ? 'bg-emerald-900/60 border-emerald-500 text-emerald-200' 
                         : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
                     }`}
                   >
                     OpenAI
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormProvider('deepseek')}
+                    className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      formProvider === 'deepseek' 
+                        ? 'bg-sky-900/60 border-sky-400 text-sky-200' 
+                        : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
+                    }`}
+                  >
+                    DeepSeek
                   </button>
                 </div>
               </div>
@@ -762,7 +790,7 @@ const AiKeysTab: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="Ví dụ: Gemini Free 01, Pro Key 02..."
+                  placeholder="Ví dụ: Gemini Free 01, DeepSeek V3 Key..."
                   value={formKeyName}
                   onChange={(e) => setFormKeyName(e.target.value)}
                   className="w-full bg-stone-950 border border-stone-800 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder-stone-600 outline-none transition-colors"
@@ -788,7 +816,7 @@ const AiKeysTab: React.FC = () => {
                   <input
                     type={formShowKey ? 'text' : 'password'}
                     required
-                    placeholder="AIzaSy... hoặc sk-proj-..."
+                    placeholder="AIzaSy... / sk-proj-... / sk-deepseek..."
                     value={formApiKey}
                     onChange={(e) => setFormApiKey(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder-stone-600 outline-none font-mono transition-colors"

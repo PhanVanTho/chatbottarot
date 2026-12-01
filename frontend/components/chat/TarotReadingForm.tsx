@@ -22,7 +22,7 @@ interface TarotReadingFormProps {
     cards: string[], 
     field: string, 
     context: string, 
-    customKeyType?: 'gemini' | 'openai', 
+    customKeyType?: 'gemini' | 'openai' | 'deepseek', 
     customApiKey?: string,
     language?: 'vi' | 'en'
   ) => void;
@@ -465,8 +465,8 @@ const TarotReadingForm: React.FC<TarotReadingFormProps> = ({
 
   // BYOK states (keep personal API key in sessionStorage only, purge legacy localStorage entry)
   const [keyMode, setKeyMode] = useState<'system' | 'custom'>('system');
-  const [customProvider, setCustomProvider] = useState<'gemini' | 'openai'>(() => {
-    return (localStorage.getItem('tarot_byok_provider') as 'gemini' | 'openai') || 'gemini';
+  const [customProvider, setCustomProvider] = useState<'gemini' | 'openai' | 'deepseek'>(() => {
+    return (localStorage.getItem('tarot_byok_provider') as 'gemini' | 'openai' | 'deepseek') || 'gemini';
   });
   const [customApiKey, setCustomApiKey] = useState(() => {
     try {
@@ -492,7 +492,7 @@ const TarotReadingForm: React.FC<TarotReadingFormProps> = ({
     }
   };
 
-  const handleProviderChange = (val: 'gemini' | 'openai') => {
+  const handleProviderChange = (val: 'gemini' | 'openai' | 'deepseek') => {
     setCustomProvider(val);
     localStorage.setItem('tarot_byok_provider', val);
   };
@@ -1431,18 +1431,23 @@ const TarotReadingForm: React.FC<TarotReadingFormProps> = ({
                     </label>
                     <select
                       value={customProvider}
-                      onChange={(e) => handleProviderChange(e.target.value as 'gemini' | 'openai')}
+                      onChange={(e) => handleProviderChange(e.target.value as 'gemini' | 'openai' | 'deepseek')}
                       className="w-full px-4 py-3 rounded-xl bg-white dark:bg-black/60 border border-amber-400/30 dark:border-white/10 text-[#1e1435] dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                     >
                       <option value="gemini">Google Gemini (2.5 Flash Lite)</option>
                       <option value="openai">OpenAI (GPT-4o Mini)</option>
+                      <option value="deepseek">DeepSeek (deepseek-chat)</option>
                     </select>
                   </div>
 
                   <div className="sm:col-span-2">
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-[11px] font-bold text-[#4a3b68] dark:text-gray-400">
-                        {customProvider === 'gemini' ? 'Gemini API Key (AQ... hoặc AIzaSy...)' : 'OpenAI API Key (sk-...)'}
+                        {customProvider === 'gemini'
+                          ? 'Gemini API Key (AQ... hoặc AIzaSy...)'
+                          : customProvider === 'deepseek'
+                          ? 'DeepSeek API Key (sk-...)'
+                          : 'OpenAI API Key (sk-...)'}
                       </label>
                       {customProvider === 'gemini' && (
                         <a

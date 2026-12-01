@@ -52,7 +52,7 @@ export interface CosmosReadingProps {
     cards: string[],
     field: string,
     context: string,
-    customKeyType?: 'gemini' | 'openai',
+    customKeyType?: 'gemini' | 'openai' | 'deepseek',
     customApiKey?: string,
     language?: 'vi' | 'en'
   ) => void;
@@ -98,8 +98,8 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
   const [deckError, setDeckError] = useState(false);
 
   const [keyMode, setKeyMode] = useState<'system' | 'custom'>('system');
-  const [customProvider, setCustomProvider] = useState<'gemini' | 'openai'>(() => {
-    return (localStorage.getItem('tarot_byok_provider') as 'gemini' | 'openai') || 'gemini';
+  const [customProvider, setCustomProvider] = useState<'gemini' | 'openai' | 'deepseek'>(() => {
+    return (localStorage.getItem('tarot_byok_provider') as 'gemini' | 'openai' | 'deepseek') || 'gemini';
   });
   const [customApiKey, setCustomApiKey] = useState(() => {
     try {

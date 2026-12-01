@@ -15,7 +15,10 @@ import re
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
+from app.config import settings
 
 from app.security.rate_limit import check_chat_rate_limit
 from app.security.security import get_current_user
@@ -88,6 +91,76 @@ class ChatResponse(BaseModel):
     is_byok: bool = False
 
 
+def _build_insufficient_balance_response(
+    user_db: Optional[UserDB],
+    current_balance: float,
+    req_lang: str = "vi",
+    is_followup: bool = False,
+) -> JSONResponse:
+    """
+    Trả phản hồi HTTP 402 chuẩn hóa khi hết điểm miễn phí (từ lần thứ 4 trở đi hoặc số dư không đủ).
+    Giữ 'detail' dạng chuỗi dễ hiểu cho client cũ, đồng thời cung cấp cấu trúc mức giá & thông tin chuyển khoản.
+    """
+    owns_db = user_db is None
+    db = UserDB() if owns_db else user_db
+    try:
+        packages = db.get_packages() or [dict(opt) for opt in settings.DEFAULT_TOPUP_PRICING_OPTIONS]
+        sepay_cfg = db.get_sepay_settings()
+        is_hidden = db.is_package_selector_hidden()
+    finally:
+        if owns_db:
+            db.close()
+
+    pricing_options = [
+        {
+            "id": pkg.get("id"),
+            "name": pkg.get("name"),
+            "tokens": pkg.get("tokens"),
+            "amount_vnd": pkg.get("amount_vnd"),
+            "currency": "VND",
+        }
+        for pkg in packages
+    ]
+
+    free_limit = settings.FREE_READINGS_TRIAL_COUNT
+    if req_lang == "en":
+        detail_msg = (
+            f"You have used your {free_limit} free readings or have insufficient credits for a follow-up. "
+            "Please complete a bank transfer to exchange for Tokens, or use a Personal API Key (BYOK)."
+            if is_followup
+            else f"You have used your {free_limit} free readings or have insufficient credits. "
+            "Please complete a bank transfer to exchange for Tokens, or switch to a Personal API Key (BYOK)."
+        )
+    else:
+        detail_msg = (
+            f"Bạn đã hết lượt miễn phí ({free_limit} lần đầu) hoặc không đủ điểm để đối thoại sâu. "
+            "Vui lòng nạp tiền chuyển khoản để đổi điểm tiếp tục hoặc dùng Key cá nhân (BYOK)."
+            if is_followup
+            else f"Bạn đã sử dụng hết {free_limit} lần trải bài miễn phí (hoặc không đủ điểm). "
+            "Vui lòng nạp tiền chuyển khoản để đổi điểm tiếp tục hoặc chọn dùng Key cá nhân (BYOK)."
+        )
+
+    return JSONResponse(
+        status_code=status.HTTP_402_PAYMENT_REQUIRED,
+        content={
+            "detail": detail_msg,
+            "code": "FREE_TRIAL_EXHAUSTED",
+            "requires_bank_transfer": True,
+            "free_readings_limit": free_limit,
+            "current_balance": round(float(current_balance or 0.0), 6),
+            "package_selector_hidden": is_hidden,
+            "pricing_options": pricing_options,
+            "bank_transfer_info": {
+                "method": "bank_transfer_sepay",
+                "sepay_enabled": bool(sepay_cfg.get("enabled", True)),
+                "bank_brand": sepay_cfg.get("bank_brand") or settings.SEPAY_BANK_BRAND or "MBBank",
+                "account_number": sepay_cfg.get("account_number") or settings.SEPAY_ACCOUNT_NUMBER or "",
+                "account_holder": sepay_cfg.get("account_holder") or "",
+            },
+        },
+    )
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat_with_tarot(
     request: TarotRequest,
@@ -115,11 +188,13 @@ async def chat_with_tarot(
     
     # Kiểm tra số dư nếu dùng tài nguyên hệ thống
     if not is_byok:
-        balance = current_user.get("token_balance", 0)
+        balance = float(current_user.get("token_balance", 0) or 0.0)
         if balance <= 0:
-            raise HTTPException(
-                status_code=402, 
-                detail="Bạn đã hết lượt năng lượng (token). Vui lòng nạp thêm hoặc sử dụng tính năng 'Dùng Key Cá Nhân' để trải bài miễn phí."
+            return _build_insufficient_balance_response(
+                user_db=None,
+                current_balance=balance,
+                req_lang=req_lang,
+                is_followup=False,
             )
 
     token_counter = TokenCounter()
@@ -170,9 +245,11 @@ async def chat_with_tarot(
                 description=f"Luận giải Tarot: {request.field}: {cost} tokens",
             )
             if not ok:
-                raise HTTPException(
-                    status_code=402,
-                    detail="Số dư năng lượng (token) không đủ để hoàn tất giao dịch. Vui lòng nạp thêm hoặc dùng Key cá nhân.",
+                return _build_insufficient_balance_response(
+                    user_db=user_db,
+                    current_balance=new_balance,
+                    req_lang=req_lang,
+                    is_followup=False,
                 )
 
         # Lưu log chat vào database (BẢO MẬT: Tuyệt đối không lưu raw custom_api_key)
@@ -200,10 +277,10 @@ async def chat_with_tarot(
 
         # Xử lý lỗi cho trường hợp dùng Key cá nhân (BYOK)
         if is_byok:
-            if any(k in err_str for k in ["401", "403", "API_KEY_INVALID", "invalid_api_key", "PermissionDenied", "quota", "RESOURCE_EXHAUSTED", "429"]):
+            if any(k in err_str for k in ["401", "402", "403", "API_KEY_INVALID", "invalid_api_key", "PermissionDenied", "quota", "RESOURCE_EXHAUSTED", "429", "Insufficient Balance", "Authentication Fails"]):
                 raise HTTPException(
                     status_code=400,
-                    detail="API Key cá nhân của bạn không hợp lệ hoặc đã hết hạn mức sử dụng (Quota). Vui lòng kiểm tra lại key trên Google AI Studio hoặc OpenAI."
+                    detail="API Key cá nhân của bạn không hợp lệ hoặc đã hết hạn mức sử dụng (Quota/Balance). Vui lòng kiểm tra lại key trên Google AI Studio, OpenAI hoặc DeepSeek."
                 )
             raise HTTPException(
                 status_code=400,
@@ -268,18 +345,23 @@ async def get_tarot_deck():
 
 @router.get("/config")
 async def get_site_config():
-    """Lấy cấu hình công khai của website: Logo, Tiêu đề, Banner bảo trì."""
+    """Lấy cấu hình công khai của website: Logo, Tiêu đề, Banner bảo trì và trạng thái gói nạp."""
     db = UserDB()
     logo_url = db.get_setting("logo_url", "")
     site_title = db.get_setting("site_title", "Tarot Talk")
     maintenance_banner_enabled = db.get_setting("maintenance_banner_enabled", "0") == "1"
     maintenance_banner_text = db.get_setting("maintenance_banner_text", "")
+    package_selector_hidden = db.is_package_selector_hidden()
+    signup_bonus_tokens = db.get_effective_signup_bonus_tokens()
     db.close()
     return {
         "logo_url": logo_url,
         "site_title": site_title,
         "maintenance_banner_enabled": maintenance_banner_enabled,
-        "maintenance_banner_text": maintenance_banner_text
+        "maintenance_banner_text": maintenance_banner_text,
+        "package_selector_hidden_by_default": package_selector_hidden,
+        "free_readings_limit": settings.FREE_READINGS_TRIAL_COUNT,
+        "signup_bonus_tokens": signup_bonus_tokens,
     }
 
 
@@ -479,11 +561,13 @@ async def chat_followup(
     clean_custom_key = request.custom_api_key.strip() if is_byok else None
 
     if not is_byok:
-        balance = current_user.get("token_balance", 0)
+        balance = float(current_user.get("token_balance", 0) or 0.0)
         if balance <= 0:
-            raise HTTPException(
-                status_code=402,
-                detail="Bạn đã hết năng lượng (token) để đối thoại sâu. Hãy nạp thêm hoặc dùng Key cá nhân."
+            return _build_insufficient_balance_response(
+                user_db=None,
+                current_balance=balance,
+                req_lang=req_lang,
+                is_followup=True,
             )
 
     token_counter = TokenCounter()
@@ -559,9 +643,11 @@ QUY TẮC BẮT BUỘC:
                 description=f"Đối thoại sâu Tarot: {actual_question[:30]}...: {cost} tokens",
             )
             if not ok:
-                raise HTTPException(
-                    status_code=402,
-                    detail="Số dư năng lượng (token) không đủ để hoàn tất đối thoại sâu. Vui lòng nạp thêm hoặc dùng Key cá nhân.",
+                return _build_insufficient_balance_response(
+                    user_db=user_db,
+                    current_balance=new_balance,
+                    req_lang=req_lang,
+                    is_followup=True,
                 )
 
         # Lưu lại vào nhật ký chat theo cú pháp chuẩn để Lịch sử luôn bóc tách được 3 lá bài

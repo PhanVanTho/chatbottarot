@@ -31,18 +31,24 @@ class LLM:
 
     def open_ai(self, custom_api_key: Optional[str] = None, model_name: Optional[str] = None) -> ChatOpenAI:
         """
-        Khởi tạo LLM từ OpenAI.
-        Nếu có custom_api_key (BYOK), ưu tiên sử dụng.
+        Khởi tạo LLM từ OpenAI (hỗ trợ BYOK hoặc pool key OpenAI từ DB/.env).
         """
-        api_key = custom_api_key or os.environ.get("KEY_API_OPENAI")
+        is_managed_key = False
+        api_key = custom_api_key
+        if not api_key:
+            try:
+                api_key, _ = key_manager.get_best_available_key("openai")
+                is_managed_key = True
+            except Exception:
+                api_key = os.environ.get("KEY_API_OPENAI")
         if not api_key:
             raise ValueError("Không tìm thấy OpenAI API Key hợp lệ!")
 
         cfg = ai_config_manager.get_config()
         default_model = cfg["model"] if cfg["provider"] in ("openai", "gpt") else os.environ.get("OPENAI_LLM_MODEL_NAME", "gpt-4o-mini")
         model = model_name or default_model
-        
-        return ChatOpenAI(
+
+        llm = ChatOpenAI(
             openai_api_key=api_key,
             model=model,
             temperature=self.temperature,
@@ -50,6 +56,46 @@ class LLM:
             timeout=45.0,
             max_retries=2,
         )
+        setattr(llm, "_tarot_used_key", api_key)
+        setattr(llm, "_tarot_is_managed", is_managed_key)
+        setattr(llm, "_tarot_model_name", model)
+        return llm
+
+    def deepseek(self, custom_api_key: Optional[str] = None, model_name: Optional[str] = None) -> ChatOpenAI:
+        """
+        Khởi tạo LLM từ DeepSeek API (OpenAI-compatible endpoint).
+        - Nếu có custom_api_key (BYOK): dùng trực tiếp key cá nhân.
+        - Nếu không: lấy key từ pool DB/env qua key_manager.get_best_available_key('deepseek').
+        """
+        is_managed_key = False
+        api_key = custom_api_key
+        if not api_key:
+            api_key, _ = key_manager.get_best_available_key("deepseek")
+            is_managed_key = True
+
+        cfg = ai_config_manager.get_config()
+        default_model = (
+            cfg["model"]
+            if cfg["provider"] in ("deepseek", "deepseek-ai")
+            else os.environ.get("DEEPSEEK_LLM_MODEL_NAME", "deepseek-chat")
+        )
+        model = model_name or default_model
+        base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").strip()
+        is_reasoner = "reasoner" in model.lower() or "r1" in model.lower()
+
+        llm = ChatOpenAI(
+            openai_api_key=api_key,
+            base_url=base_url,
+            model=model,
+            temperature=self.temperature,
+            max_tokens=self.max_tokens,
+            timeout=90.0 if is_reasoner else 45.0,
+            max_retries=2,
+        )
+        setattr(llm, "_tarot_used_key", api_key)
+        setattr(llm, "_tarot_is_managed", is_managed_key)
+        setattr(llm, "_tarot_model_name", model)
+        return llm
 
     def gemini(self, custom_api_key: Optional[str] = None, model_name: Optional[str] = None) -> ChatGoogleGenerativeAI:
         """
@@ -78,26 +124,6 @@ class LLM:
 
         # Nếu key kết thúc bằng 'posA' (Key 4), Google yêu cầu model v3 (gemini-3.5-flash-lite)
         if used_key and used_key.endswith("posA"):
-            model = "gemini-3.5-flash-lite"
-
-        llm = ChatGoogleGenerativeAI(
-            google_api_key=used_key,
-            model=model,
-            temperature=self.temperature,
-            max_output_tokens=self.max_tokens,
-            timeout=45.0,
-            max_retries=2,
-        )
-
-        # Đính kèm metadata để tracking khi invoke
-        setattr(llm, "_tarot_used_key", used_key)
-        setattr(llm, "_tarot_is_managed", is_managed_key)
-        setattr(llm, "_tarot_model_name", model)
-
-        return llm
-
-        # Nếu key kết thúc bằng 'posA' (Key 4), Google yêu cầu model v3 (gemini-3.5-flash-lite)
-        if used_key.endswith("posA"):
             model = "gemini-3.5-flash-lite"
 
         llm = ChatGoogleGenerativeAI(
@@ -146,6 +172,8 @@ class LLM:
             return self.gemini(custom_api_key=custom_api_key, model_name=model_name)
         elif name in ("openai", "gpt"):
             return self.open_ai(custom_api_key=custom_api_key, model_name=model_name)
+        elif name in ("deepseek", "deepseek-ai"):
+            return self.deepseek(custom_api_key=custom_api_key, model_name=model_name)
         elif name in ("local", "ollama"):
             return self.local_ai()
         else:

@@ -42,7 +42,7 @@ export interface TarotRequest {
   cards: string[];
   field: string;
   context: string;
-  custom_key_type?: 'gemini' | 'openai';
+  custom_key_type?: 'gemini' | 'openai' | 'deepseek';
   custom_api_key?: string;
   language?: 'vi' | 'en';
 }
@@ -143,17 +143,19 @@ export interface ModelPreset {
 
 export interface AiModelConfigResponse {
   success: boolean;
-  provider: 'gemini' | 'openai';
+  provider: 'gemini' | 'openai' | 'deepseek';
   model: string;
   temperature: number;
   max_tokens: number;
   available_models: {
     gemini: ModelPreset[];
     openai: ModelPreset[];
+    deepseek?: ModelPreset[];
   };
   key_counts: {
     gemini: number;
     openai: number;
+    deepseek?: number;
   };
 }
 

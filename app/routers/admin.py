@@ -45,6 +45,8 @@ class SettingsUpdate(BaseModel):
     favicon_url: Optional[str] = None
     no_answer_fallback: Optional[str] = None
     signup_bonus_tokens: Optional[float] = None
+    package_selector_hidden_by_default: Optional[bool] = None
+    hide_packages_ui: Optional[bool] = None
     maintenance_banner_enabled: Optional[bool] = None
     maintenance_banner_text: Optional[str] = None
     google_auth_enabled: Optional[bool] = None
@@ -422,10 +424,8 @@ async def get_all_settings(admin: dict = Depends(get_current_admin)):
     favicon_url = db.get_setting("favicon_url", html_seo.get('favicon_url', "/favicon.svg"))
     no_answer_fallback = db.get_setting("no_answer_fallback", "Rất tiếc, các lá bài hiện chưa cho thấy câu trả lời rõ ràng cho vấn đề này. Hãy thử hít thở sâu và đặt câu hỏi theo một cách khác để vũ trụ có thể dẫn lối cho bạn tốt hơn.")
     
-    try:
-        signup_bonus = float(db.get_setting("signup_bonus_tokens", "1.0"))
-    except:
-        signup_bonus = 1.0
+    signup_bonus = db.get_effective_signup_bonus_tokens()
+    package_selector_hidden = db.is_package_selector_hidden()
     maintenance_banner_enabled = db.get_setting("maintenance_banner_enabled", "0") == "1"
     maintenance_banner_text = db.get_setting("maintenance_banner_text", "")
     google_cfg = db.get_google_oauth_settings()
@@ -443,6 +443,8 @@ async def get_all_settings(admin: dict = Depends(get_current_admin)):
         "favicon_url": favicon_url,
         "no_answer_fallback": no_answer_fallback,
         "signup_bonus_tokens": signup_bonus,
+        "package_selector_hidden_by_default": package_selector_hidden,
+        "hide_packages_ui": package_selector_hidden,
         "maintenance_banner_enabled": maintenance_banner_enabled,
         "maintenance_banner_text": maintenance_banner_text,
         "google_auth_enabled": google_cfg["enabled"],
@@ -527,6 +529,12 @@ async def update_settings(
         )
         changed_any = True
 
+    pkg_hidden_toggle = (
+        data.package_selector_hidden_by_default
+        if data.package_selector_hidden_by_default is not None
+        else data.hide_packages_ui
+    )
+
     # Define fields to check
     fields = [
         ("rate_per_1000", data.rate_per_1000),
@@ -538,6 +546,7 @@ async def update_settings(
         ("favicon_url", data.favicon_url),
         ("no_answer_fallback", data.no_answer_fallback),
         ("signup_bonus_tokens", str(data.signup_bonus_tokens) if data.signup_bonus_tokens is not None else None),
+        ("package_selector_hidden_by_default", "1" if pkg_hidden_toggle is True else ("0" if pkg_hidden_toggle is False else None)),
         ("maintenance_banner_enabled", "1" if data.maintenance_banner_enabled is True else ("0" if data.maintenance_banner_enabled is False else None)),
         ("maintenance_banner_text", data.maintenance_banner_text)
     ]
@@ -1066,6 +1075,37 @@ async def test_ai_key_endpoint(key_id: int, admin: dict = Depends(get_current_ad
                 "latency_ms": latency,
                 "message": "Không thể kết nối kiểm tra tới dịch vụ OpenAI."
             }
+    elif provider in ("deepseek", "deepseek-ai"):
+        try:
+            import httpx
+            base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
+            url = f"{base_url}/models"
+            headers = {"Authorization": f"Bearer {raw_key}"}
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.get(url, headers=headers)
+                latency = round((time.time() - start_time) * 1000)
+                if res.status_code == 200:
+                    return {
+                        "is_alive": True,
+                        "latency_ms": latency,
+                        "model": "deepseek-chat",
+                        "message": f"Kết nối DeepSeek thành công ({latency}ms)"
+                    }
+                else:
+                    return {
+                        "is_alive": False,
+                        "latency_ms": latency,
+                        "status_code": res.status_code,
+                        "message": f"DeepSeek trả về mã lỗi {res.status_code}"
+                    }
+        except Exception as e:
+            logger.warning(f"[Admin] Lỗi kiểm tra DeepSeek key: {e}")
+            latency = round((time.time() - start_time) * 1000)
+            return {
+                "is_alive": False,
+                "latency_ms": latency,
+                "message": "Không thể kết nối kiểm tra tới dịch vụ DeepSeek."
+            }
     else:
         return {"is_alive": False, "message": f"Nhà cung cấp '{provider}' chưa hỗ trợ ping test"}
 
@@ -1082,8 +1122,9 @@ async def get_ai_model_config_endpoint(admin: dict = Depends(get_current_admin))
     keys = db.get_active_ai_keys()
     db.close()
 
-    gemini_keys_count = sum(1 for k in keys if k.get("provider") == "gemini")
-    openai_keys_count = sum(1 for k in keys if k.get("provider") == "openai")
+    gemini_keys_count = sum(1 for k in keys if (k.get("provider") or "").lower() in ("gemini", "google"))
+    openai_keys_count = sum(1 for k in keys if (k.get("provider") or "").lower() in ("openai", "gpt"))
+    deepseek_keys_count = sum(1 for k in keys if (k.get("provider") or "").lower() in ("deepseek", "deepseek-ai"))
 
     return {
         "success": True,
@@ -1103,11 +1144,16 @@ async def get_ai_model_config_endpoint(admin: dict = Depends(get_current_admin))
                 {"id": "gpt-4o", "name": "GPT-4o Omnimodel", "badge": "Mạnh nhất", "desc": "Mô hình đa phương thức hàng đầu của OpenAI"},
                 {"id": "gpt-4-turbo", "name": "GPT-4 Turbo", "badge": "Pro", "desc": "Khả năng xử lý ngữ cảnh văn bản lớn và ổn định"},
                 {"id": "gpt-3.5-turbo", "name": "GPT-3.5 Turbo", "badge": "Tiêu chuẩn", "desc": "Mô hình cổ điển tiêu chuẩn"}
+            ],
+            "deepseek": [
+                {"id": "deepseek-chat", "name": "DeepSeek Chat (V3)", "badge": "Khuyên dùng", "desc": "Tốc độ nhanh, chi phí rất thấp, diễn đạt tiếng Việt/Anh mượt mà"},
+                {"id": "deepseek-reasoner", "name": "DeepSeek Reasoner (R1)", "badge": "Suy luận sâu", "desc": "Phân tích tâm lý chuyên sâu (trễ hơn; hệ thống tự lọc khối <think>)"}
             ]
         },
         "key_counts": {
             "gemini": gemini_keys_count,
-            "openai": openai_keys_count
+            "openai": openai_keys_count,
+            "deepseek": deepseek_keys_count
         }
     }
 
@@ -1250,6 +1296,66 @@ async def test_ai_model_endpoint(data: AiModelTestRequest, admin: dict = Depends
                 "is_alive": False,
                 "latency_ms": latency,
                 "message": "Không thể kết nối tới dịch vụ OpenAI lúc này."
+            }
+    elif provider in ("deepseek", "deepseek-ai"):
+        raw_key = data.custom_api_key or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("KEY_API_DEEPSEEK")
+        if not raw_key:
+            db = UserDB()
+            keys = db.get_active_ai_keys()
+            db.close()
+            for k in keys:
+                if (k.get("provider") or "").lower() in ("deepseek", "deepseek-ai"):
+                    from app.security.crypto import decrypt_api_key
+                    raw_key = decrypt_api_key(k["encrypted_key"])
+                    if raw_key:
+                        break
+        if not raw_key:
+            return {"success": False, "is_alive": False, "message": "Không tìm thấy DeepSeek API Key trong hồ chứa hoặc file .env!"}
+
+        base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
+        url = f"{base_url}/chat/completions"
+        headers = {"Authorization": f"Bearer {raw_key}", "Content-Type": "application/json"}
+        payload = {
+            "model": model,
+            "messages": [{"role": "user", "content": "Hi"}],
+            "max_tokens": 16 if "reasoner" in model.lower() else 5
+        }
+        try:
+            with httpx.Client(timeout=25.0 if "reasoner" in model.lower() else 12.0) as client:
+                res = client.post(url, json=payload, headers=headers)
+                latency = round((time.time() - start_time) * 1000)
+                if res.status_code == 200:
+                    return {
+                        "success": True,
+                        "is_alive": True,
+                        "latency_ms": latency,
+                        "provider": "deepseek",
+                        "model": model,
+                        "message": f"Kiểm tra model '{model}' thành công! Độ trễ phản hồi: {latency}ms."
+                    }
+                else:
+                    err_msg = res.text[:150]
+                    try:
+                        err_json = res.json()
+                        if "error" in err_json and "message" in err_json["error"]:
+                            err_msg = err_json["error"]["message"]
+                    except Exception:
+                        pass
+                    return {
+                        "success": False,
+                        "is_alive": False,
+                        "latency_ms": latency,
+                        "status_code": res.status_code,
+                        "message": f"DeepSeek báo lỗi ({res.status_code}): {err_msg}"
+                    }
+        except Exception as e:
+            logger.warning(f"[Admin] Lỗi ping model DeepSeek: {e}")
+            latency = round((time.time() - start_time) * 1000)
+            return {
+                "success": False,
+                "is_alive": False,
+                "latency_ms": latency,
+                "message": "Không thể kết nối tới dịch vụ DeepSeek lúc này."
             }
     else:
         return {"success": False, "is_alive": False, "message": f"Nhà cung cấp '{provider}' chưa hỗ trợ ping test."}

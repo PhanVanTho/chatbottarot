@@ -121,6 +121,25 @@ class Settings:
     SEPAY_ACCOUNT_NUMBER = os.getenv("SEPAY_ACCOUNT_NUMBER")
     SEPAY_BANK_BRAND = os.getenv("SEPAY_BANK_BRAND")
 
+    # BILLING & FREE TRIAL DEFAULTS
+    # Khảo sát 40 lượt luận giải thực tế: trung bình ~2,222 BPE tokens (~2.22 điểm ở rate_per_1000=1.0),
+    # tối đa ~3,347 BPE tokens (~3.35 điểm). Mức 10.0 điểm đảm bảo đủ chi trả tối thiểu 3 lượt trải bài đầy đủ.
+    FREE_READINGS_TRIAL_COUNT = max(1, int(os.getenv("FREE_READINGS_TRIAL_COUNT", "3") or "3"))
+    DEFAULT_SIGNUP_BONUS_TOKENS = max(
+        10.0,
+        float(os.getenv("DEFAULT_SIGNUP_BONUS_TOKENS", "10.0") or "10.0"),
+    )
+    PACKAGE_SELECTOR_HIDDEN_BY_DEFAULT = (
+        os.getenv("PACKAGE_SELECTOR_HIDDEN_BY_DEFAULT", "true").strip().lower()
+        in ("1", "true", "yes", "on")
+    )
+    DEFAULT_TOPUP_PRICING_OPTIONS = (
+        {"id": 1, "name": "Mức cơ bản", "tokens": 10, "amount_vnd": 15000},
+        {"id": 2, "name": "Mức khởi đầu", "tokens": 50, "amount_vnd": 50000},
+        {"id": 3, "name": "Mức phổ biến", "tokens": 150, "amount_vnd": 100000},
+        {"id": 4, "name": "Mức nâng cao", "tokens": 500, "amount_vnd": 300000},
+    )
+
     # DB (SQLite)
     DATABASE_PATH = os.getenv("DATABASE_PATH", "database.db").strip() or "database.db"
     DB_PATH = resolve_db_path(DATABASE_PATH, DIR_ROOT)

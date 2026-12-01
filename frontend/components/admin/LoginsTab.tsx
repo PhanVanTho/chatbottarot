@@ -6,10 +6,10 @@ interface LoginsTabProps {
 
 const LoginsTab: React.FC<LoginsTabProps> = ({ logins }) => {
   return (
-    <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl border border-stone-100 dark:border-stone-800 overflow-hidden animate-in fade-in">
+    <div className="rounded-2xl border border-[#e2d6bc] dark:border-[#d4af5a]/25 bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 shadow-sm overflow-hidden animate-in fade-in duration-300">
        <div className="overflow-x-auto">
          <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-stone-50 dark:bg-stone-900 text-stone-500 dark:text-stone-400 text-[10px] font-black uppercase tracking-widest border-b border-stone-100 dark:border-stone-800">
+            <thead className="bg-black/[0.03] dark:bg-white/[0.04] text-[#5e5374] dark:text-[#b4adc2] text-[10px] font-bold uppercase tracking-widest border-b border-[#e2d6bc] dark:border-white/10">
               <tr>
                 <th className="px-6 py-5 text-left">Thời Gian</th>
                 <th className="px-6 py-5 text-left">Người Dùng</th>

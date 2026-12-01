@@ -313,9 +313,9 @@ async def register(
 
         hashed_pw = get_password_hash(password)
         try:
-            signup_bonus_tokens = float(user_db.get_setting("signup_bonus_tokens", "1.0"))
+            signup_bonus_tokens = user_db.get_effective_signup_bonus_tokens()
         except Exception:
-            signup_bonus_tokens = 1.0
+            signup_bonus_tokens = float(settings.DEFAULT_SIGNUP_BONUS_TOKENS)
 
         if not otp_enabled:
             user_db.add(clean_username, hashed_pw, clean_email, bonus_tokens=signup_bonus_tokens, email_verified=1)
@@ -700,11 +700,11 @@ async def google_callback(
             name = google_user.get("name")
             picture = google_user.get("picture")
 
-        # 3. Lưu/Cập nhật user vào Database (mặc định cấp 1.0 token cho tài khoản mới)
+        # 3. Lưu/Cập nhật user vào Database (mặc định cấp đủ điểm cho 3 lượt miễn phí)
         try:
-            signup_bonus_tokens = float(user_db.get_setting("signup_bonus_tokens", "1.0"))
+            signup_bonus_tokens = user_db.get_effective_signup_bonus_tokens()
         except Exception:
-            signup_bonus_tokens = 1.0
+            signup_bonus_tokens = float(settings.DEFAULT_SIGNUP_BONUS_TOKENS)
         user = user_db.update_or_create_google_user(email, name, picture, bonus_tokens=signup_bonus_tokens)
 
         # 4. Ghi nhận nhật ký đăng nhập Google OAuth

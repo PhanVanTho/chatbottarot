@@ -34,19 +34,23 @@ const ReportsTab: React.FC<ReportsTabProps> = ({ reports, onRefresh }) => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in">
-      <div className="bg-stone-900/60 rounded-2xl shadow-xl border border-purple-900/30 overflow-hidden backdrop-blur-md">
-        <div className="p-4 border-b border-purple-900/30 bg-purple-950/20 flex items-center justify-between">
+    <div className="space-y-5 animate-in fade-in duration-300">
+      <div className="rounded-2xl border border-[#e2d6bc] dark:border-[#d4af5a]/25 bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-[#e2d6bc] dark:border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-400" />
-            <h3 className="font-bold text-white text-sm">Danh Sách Khiếu Nại & Báo Cáo Nạp Tiền</h3>
+            <ShieldAlert className="w-4 h-4 text-rose-500" />
+            <h3 className="font-bold text-[#1e1435] dark:text-[#f2ede4] text-sm">
+              Danh Sách Khiếu Nại & Báo Cáo Nạp Tiền
+            </h3>
           </div>
-          <span className="text-xs text-stone-400">{reports.length} khiếu nại</span>
+          <span className="text-xs font-semibold text-[#5e5374] dark:text-[#b4adc2]">
+            {reports.length} khiếu nại
+          </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-purple-950/10 text-purple-300 text-[10px] font-black uppercase tracking-widest border-b border-purple-900/30">
+          <table className="w-full min-w-[740px] text-sm text-left">
+            <thead className="bg-black/[0.03] dark:bg-white/[0.04] text-[#5e5374] dark:text-[#b4adc2] text-[10px] font-bold uppercase tracking-widest border-b border-[#e2d6bc] dark:border-white/10">
               <tr>
                 <th className="px-5 py-4">Thời Gian</th>
                 <th className="px-5 py-4">Người Dùng</th>
@@ -56,66 +60,63 @@ const ReportsTab: React.FC<ReportsTabProps> = ({ reports, onRefresh }) => {
                 <th className="px-5 py-4 text-center">Thao Tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-800/60 text-xs">
+            <tbody className="divide-y divide-[#e2d6bc]/60 dark:divide-white/10 text-xs">
               {reports.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-16 text-stone-500">
+                  <td colSpan={6} className="text-center py-16 text-[#5e5374] dark:text-[#b4adc2]">
                     <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-500" />
                     Không có khiếu nại thanh toán nào đang chờ xử lý
                   </td>
                 </tr>
               ) : (
                 reports.map((rep: any) => (
-                  <tr key={rep.id} className="hover:bg-purple-950/10 transition-colors">
-                    {/* Time */}
-                    <td className="px-5 py-4 text-stone-400 text-xs whitespace-nowrap">
+                  <tr key={rep.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors">
+                    <td className="px-5 py-4 text-[#5e5374] dark:text-[#b4adc2] text-xs whitespace-nowrap">
                       {new Date(rep.created_at).toLocaleString('vi-VN')}
                     </td>
 
-                    {/* User */}
                     <td className="px-5 py-4">
-                      <span className="font-bold text-white">{rep.username}</span>
-                      <p className="text-[10px] text-stone-400">{rep.email}</p>
+                      <span className="font-bold text-[#1e1435] dark:text-[#f2ede4]">{rep.username}</span>
+                      <p className="text-[10px] text-[#5e5374] dark:text-[#b4adc2]">{rep.email}</p>
                     </td>
 
-                    {/* Payment ID */}
                     <td className="px-5 py-4">
-                      <span className="font-mono font-bold text-purple-300 bg-purple-950/50 px-2 py-0.5 rounded border border-purple-800/40">
+                      <span className="font-mono font-bold text-[#b45309] dark:text-[#d4af5a] bg-[#b45309]/10 dark:bg-[#d4af5a]/15 px-2 py-0.5 rounded border border-[#b45309]/25 dark:border-[#d4af5a]/30">
                         #{rep.payment_id}
                       </span>
                     </td>
 
-                    {/* Description */}
-                    <td className="px-5 py-4 text-stone-300 italic max-w-xs">
+                    <td className="px-5 py-4 text-[#1e1435] dark:text-[#f2ede4] max-w-xs">
                       &quot;{rep.description}&quot;
                     </td>
 
-                    {/* Status */}
                     <td className="px-5 py-4 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        rep.status === 'resolved' 
-                          ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-700/50' 
-                          : rep.status === 'ignored' 
-                          ? 'bg-stone-800 text-stone-400 border border-stone-700' 
-                          : 'bg-amber-950/80 text-amber-400 border border-amber-700/50'
-                      }`}>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          rep.status === 'resolved'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                            : rep.status === 'ignored'
+                            ? 'bg-black/[0.05] dark:bg-white/10 text-[#5e5374] dark:text-[#b4adc2]'
+                            : 'bg-amber-500/15 text-[#b45309] dark:text-[#d4af5a] border border-amber-500/30'
+                        }`}
+                      >
                         {rep.status === 'resolved' ? 'Đã giải quyết' : rep.status === 'ignored' ? 'Bỏ qua' : 'Đang chờ'}
                       </span>
                     </td>
 
-                    {/* 1-Click Action */}
                     <td className="px-5 py-4 text-center">
                       {rep.status !== 'resolved' ? (
                         <button
+                          type="button"
                           onClick={() => handleManualApproveFromReport(rep)}
                           disabled={approvingPaymentId === rep.payment_id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-[11px] font-bold shadow-md shadow-emerald-950 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 whitespace-nowrap"
+                          className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-sm transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {approvingPaymentId === rep.payment_id ? 'Đang duyệt...' : 'Duyệt Nạp Bù'}
                         </button>
                       ) : (
-                        <span className="text-stone-500 text-[11px] italic">Đã xử lý</span>
+                        <span className="text-[#5e5374] dark:text-[#b4adc2] text-[11px]">Đã xử lý</span>
                       )}
                     </td>
                   </tr>

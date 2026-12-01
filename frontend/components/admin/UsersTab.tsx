@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Search } from 'lucide-react';
 
 interface UsersTabProps {
   users: any[];
@@ -24,33 +25,39 @@ const UsersTab: React.FC<UsersTabProps> = ({
   onDeleteUser 
 }) => {
   const [filterProvider, setFilterProvider] = useState<'all' | 'google' | 'password'>('all');
+  const [searchTerm, setSearchTerm] = useState('');
 
   const googleCount = users.filter((u: any) => u.auth_provider === 'google' || !u.has_password).length;
   const passwordCount = users.filter((u: any) => u.auth_provider === 'password' || u.has_password).length;
 
   const filteredUsers = users.filter((u: any) => {
     const isGoogle = u.auth_provider === 'google' || !u.has_password;
-    if (filterProvider === 'google') return isGoogle;
-    if (filterProvider === 'password') return !isGoogle;
+    if (filterProvider === 'google' && !isGoogle) return false;
+    if (filterProvider === 'password' && isGoogle) return false;
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase();
+      return (
+        String(u.username || '').toLowerCase().includes(term) ||
+        String(u.email || '').toLowerCase().includes(term) ||
+        String(u.full_name || '').toLowerCase().includes(term)
+      );
+    }
     return true;
   });
 
   return (
-    <div className="bg-white dark:bg-stone-900 rounded-2xl shadow-xl border border-stone-100 dark:border-stone-800 overflow-hidden animate-in fade-in duration-300">
-      {/* FILTER HEADER PILLS */}
-      <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3 bg-stone-50/50 dark:bg-stone-900/50">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-            Bộ Lọc Nguồn:
-          </span>
-          <div className="inline-flex rounded-xl bg-stone-200/60 dark:bg-stone-800 p-1 gap-1">
+    <div className="rounded-2xl border border-[#e2d6bc] dark:border-[#d4af5a]/25 bg-[#fbf9f4]/95 dark:bg-[#0e0c18]/92 shadow-sm overflow-hidden animate-in fade-in duration-300">
+      {/* FILTER & SEARCH HEADER */}
+      <div className="p-4 sm:p-5 border-b border-[#e2d6bc] dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-[#e2d6bc] dark:border-white/10 p-1 gap-1">
             <button
               type="button"
               onClick={() => setFilterProvider('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 filterProvider === 'all'
-                  ? 'bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-[#1e1435] text-[#fbf9f4] dark:bg-[#d4af5a] dark:text-[#07060d] shadow-sm'
+                  : 'text-[#5e5374] dark:text-[#b4adc2] hover:text-[#1e1435] dark:hover:text-[#f2ede4]'
               }`}
             >
               Tất cả ({users.length})
@@ -58,38 +65,48 @@ const UsersTab: React.FC<UsersTabProps> = ({
             <button
               type="button"
               onClick={() => setFilterProvider('google')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 filterProvider === 'google'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-blue-600 dark:hover:text-blue-400'
+                  : 'text-[#5e5374] dark:text-[#b4adc2] hover:text-blue-600 dark:hover:text-blue-400'
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-blue-400"></span>
-              Chỉ User Google ({googleCount})
+              Google ({googleCount})
             </button>
             <button
               type="button"
               onClick={() => setFilterProvider('password')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 filterProvider === 'password'
                   ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-purple-600 dark:hover:text-purple-400'
+                  : 'text-[#5e5374] dark:text-[#b4adc2] hover:text-purple-600 dark:hover:text-purple-400'
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-purple-400"></span>
-              Chỉ User Mật Khẩu ({passwordCount})
+              Mật Khẩu ({passwordCount})
             </button>
           </div>
+          <span className="text-xs text-[#5e5374] dark:text-[#b4adc2] font-medium ml-1">
+            {filteredUsers.length} / {users.length}
+          </span>
         </div>
 
-        <div className="text-xs text-stone-400 font-medium">
-          Hiển thị: <strong className="text-stone-700 dark:text-stone-200">{filteredUsers.length}</strong> / {users.length} người dùng
+        <div className="relative w-full lg:w-72">
+          <Search className="w-4 h-4 text-[#5e5374] dark:text-[#b4adc2] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Tìm tên đăng nhập hoặc email..."
+            className="w-full bg-white dark:bg-[#07060d] border border-[#e2d6bc] dark:border-white/15 focus:border-[#b45309] dark:focus:border-[#d4af5a] rounded-xl pl-9 pr-3 py-2 text-xs text-[#1e1435] dark:text-[#f2ede4] outline-none"
+          />
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-stone-50 dark:bg-stone-900 text-stone-500 dark:text-stone-400 uppercase text-[10px] font-black tracking-widest border-b border-stone-100 dark:border-stone-800">
+        <table className="w-full min-w-[780px] text-sm">
+          <thead className="bg-black/[0.03] dark:bg-white/[0.04] text-[#5e5374] dark:text-[#b4adc2] uppercase text-[10px] font-bold tracking-widest border-b border-[#e2d6bc] dark:border-white/10">
             <tr>
               <th className="px-6 py-5 text-left">Người Dùng</th>
               <th className="px-6 py-5 text-left">Email</th>
