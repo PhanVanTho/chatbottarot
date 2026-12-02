@@ -178,13 +178,15 @@ const Sidebar: React.FC<SidebarProps> = ({
                   className="w-9 h-9 object-contain rounded-full shadow-lg shadow-purple-500/20 shrink-0"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+                <div className="w-9 h-9 rounded-xl border border-[#d4af5a]/45 bg-[#141220] flex items-center justify-center text-[#d4af5a] shrink-0">
                   <BrandIconMark className="w-6 h-6" />
                 </div>
               )}
               <div className="min-w-0">
                 <h2 className="font-serif text-lg font-bold text-[#1b1626] dark:text-[#f2ede4] leading-tight truncate">
-                  {siteConfig?.site_title || t('siteTitle')}
+                  {siteConfig?.site_title && !/tarot\s*talk/i.test(siteConfig.site_title)
+                    ? siteConfig.site_title
+                    : t('siteTitle')}
                 </h2>
                 <span className="block text-[10px] uppercase tracking-[0.16em] text-[#574f66] dark:text-[#a59eb0]">
                   {language === 'en' ? 'Mystic Sanctuary' : 'Không Gian Huyền Bí'}

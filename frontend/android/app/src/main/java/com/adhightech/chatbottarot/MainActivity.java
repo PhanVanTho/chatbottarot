@@ -1,4 +1,4 @@
-package vn.tarottalk.app;
+package com.adhightech.chatbottarot;
 
 import com.getcapacitor.BridgeActivity;
 

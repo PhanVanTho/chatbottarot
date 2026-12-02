@@ -36,12 +36,12 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Column 1: Brand & Cosmic Vision (Col span 4) */}
         <div className="lg:col-span-4 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+            <div className="w-10 h-10 rounded-xl border border-[#d4af5a]/45 bg-[#141220] flex items-center justify-center text-[#d4af5a] shrink-0">
               <BrandIconMark className="w-6 h-6" />
             </div>
             <div>
               <span className="text-xl font-bold text-[#1e1435] dark:text-[#f2ede4] font-serif tracking-[0.12em]">
-                TAROT TALK
+                CHATBOT TAROT
               </span>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-[#d4af5a]">
                 {lang === 'en' ? 'Unveil Your Destiny' : 'Thấu Hiểu Vận Mệnh'}
@@ -226,7 +226,7 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="border-t border-black/5 dark:border-white/5 bg-stone-100/50 dark:bg-black/40 py-4 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 dark:text-gray-400 text-center sm:text-left">
           <div>
-            © 2026 <strong className="font-bold text-stone-800 dark:text-gray-200">Tarot Talk</strong> • {lang === 'en' ? 'Touch Your Destiny. All rights reserved.' : 'Thấu Hiểu Vận Mệnh. Bảo lưu mọi quyền.'}
+            © 2026 <strong className="font-bold text-stone-800 dark:text-gray-200">Chatbot Tarot</strong> • {lang === 'en' ? 'Touch Your Destiny. All rights reserved.' : 'Thấu Hiểu Vận Mệnh. Bảo lưu mọi quyền.'}
           </div>
 
           <div className="flex items-center gap-4">

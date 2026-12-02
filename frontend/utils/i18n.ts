@@ -7,7 +7,7 @@ export type Language = 'vi' | 'en';
 export const translations = {
   vi: {
     // App & Navigation
-    siteTitle: 'Tarot Talk',
+    siteTitle: 'Chatbot Tarot',
     siteTagline: 'Thấu Hiểu Vận Mệnh',
     'app.subtitle': 'Thấu Hiểu Vận Mệnh',
     appSubtitle: 'Thấu Hiểu Vận Mệnh',
@@ -261,8 +261,8 @@ export const translations = {
     profileChangePassword: 'Đổi Mật Khẩu',
 
     // Cinematic 3D Hero & Loading
-    'home.hero_title': 'TAROT TALK',
-    homeHeroTitle: 'TAROT TALK',
+    'home.hero_title': 'CHATBOT TAROT',
+    homeHeroTitle: 'CHATBOT TAROT',
     'home.hero_subtitle': 'Chạm Tay Vào Định Mệnh • Khám Phá Thông Điệp Vũ Trụ',
     homeHeroSubtitle: 'Chạm Tay Vào Định Mệnh • Khám Phá Thông Điệp Vũ Trụ',
     'home.hero_desc': 'Hãy để vũ trụ dẫn lối cho tâm hồn bạn thông qua 78 lá bài huyền bí. Giải mã quá khứ, thấu tỏ hiện tại và đón nhận tương lai.',
@@ -404,7 +404,7 @@ export const translations = {
   },
   en: {
     // App & Navigation
-    siteTitle: 'Tarot Talk',
+    siteTitle: 'Chatbot Tarot',
     siteTagline: 'Unveil Your Destiny',
     'app.subtitle': 'Understand Your Destiny',
     appSubtitle: 'Understand Your Destiny',
@@ -658,8 +658,8 @@ export const translations = {
     profileChangePassword: 'Change Password',
 
     // Cinematic 3D Hero & Loading
-    'home.hero_title': 'TAROT TALK',
-    homeHeroTitle: 'TAROT TALK',
+    'home.hero_title': 'CHATBOT TAROT',
+    homeHeroTitle: 'CHATBOT TAROT',
     'home.hero_subtitle': 'Touch Your Destiny • Reveal Cosmic Whispers',
     homeHeroSubtitle: 'Touch Your Destiny • Reveal Cosmic Whispers',
     'home.hero_desc': 'Allow the cosmos to guide your spirit through 78 mystical cards. Decode the past, illuminate the present, and embrace the future.',

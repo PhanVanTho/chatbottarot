@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Tarot Talk",
-    "slug": "tarot-talk",
+    "name": "Chatbot Tarot",
+    "slug": "chatbot-tarot",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "vn.tarottalk.mobile"
+      "bundleIdentifier": "com.adhightech.chatbottarot"
     },
     "android": {
-      "package": "vn.tarottalk.mobile",
+      "package": "com.adhightech.chatbottarot",
       "adaptiveIcon": {
         "backgroundColor": "#0a0a0f",
         "foregroundImage": "./assets/android-icon-foreground.png",

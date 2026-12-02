@@ -458,9 +458,11 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
     return () => sectionObserver.disconnect();
   }, []);
 
-  const brandName = (siteConfig?.site_title || 'Tarot Talk')
-    .split(/\s-\s|\u2013|\u2014/)[0]
-    .trim();
+  const rawSiteTitle = (siteConfig?.site_title || '').trim();
+  const brandName =
+    !rawSiteTitle || /tarot\s*talk/i.test(rawSiteTitle)
+      ? 'Chatbot Tarot'
+      : rawSiteTitle.split(/\s-\s|\u2013|\u2014/)[0].trim();
   const cardBackUrl = resolveAssetUrl('/tarot/mat_sau.png');
 
   const scrollToSection = (id: string) => {
@@ -611,7 +613,7 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
             </button>
 
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+              <div className="w-9 h-9 rounded-xl border border-[#d4af5a]/45 bg-[#141220] flex items-center justify-center text-[#d4af5a] shrink-0">
                 <BrandIconMark className="w-6 h-6" />
               </div>
               <div className="min-w-0">

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Tarot Talk</string>
-    <string name="title_activity_main">Tarot Talk</string>
-    <string name="package_name">vn.tarottalk.app</string>
-    <string name="custom_url_scheme">vn.tarottalk.app</string>
+    <string name="app_name">Chatbot Tarot</string>
+    <string name="title_activity_main">Chatbot Tarot</string>
+    <string name="package_name">com.adhightech.chatbottarot</string>
+    <string name="custom_url_scheme">com.adhightech.chatbottarot</string>
 </resources>

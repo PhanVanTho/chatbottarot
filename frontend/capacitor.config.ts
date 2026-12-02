@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'vn.tarottalk.app',
-  appName: 'Tarot Talk',
+  appId: 'com.adhightech.chatbottarot',
+  appName: 'Chatbot Tarot',
   webDir: 'dist',
   server: {
     cleartext: true,

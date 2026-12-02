@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <style>
-    .mark { color: #1e1435; }
-    @media (prefers-color-scheme: dark) {
-      .mark { color: #d4af5a; }
-    }
-  </style>
-  <g class="mark">
+  <rect x="4" y="4" width="92" height="92" rx="22" fill="#141220" stroke="#d4af5a" stroke-opacity="0.45" stroke-width="3" />
+  <g color="#d4af5a" transform="translate(10, 10) scale(0.8)">
     <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor" />
     <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5" />
     <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor" />

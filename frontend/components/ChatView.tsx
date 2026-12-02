@@ -329,7 +329,11 @@ const ChatView: React.FC<ChatViewProps> = ({
     }
   };
 
-  const fullBrandTitle = siteConfig?.site_title || t('siteTitle') || 'Tarot Talk';
+  const rawBrandTitle = siteConfig?.site_title || '';
+  const fullBrandTitle =
+    rawBrandTitle && !/tarot\s*talk/i.test(rawBrandTitle)
+      ? rawBrandTitle
+      : t('siteTitle') || 'Chatbot Tarot';
   const brandTitleMatch = fullBrandTitle.match(/^(.+?)\s*([-–—]\s*.+)$/);
   const mainBrandTitle = brandTitleMatch ? brandTitleMatch[1] : fullBrandTitle;
   const subBrandTitle = brandTitleMatch ? ` ${brandTitleMatch[2]}` : '';
