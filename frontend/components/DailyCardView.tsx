@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BrandIconMark } from './common/BrandLogo';
 import {
   Sun, Sparkles, Clock, CheckCircle2, XCircle, Share2,
   RefreshCw, Compass, ArrowRight, ShieldCheck, HeartHandshake
@@ -222,8 +223,8 @@ export const DailyCardView: React.FC<DailyCardViewProps> = ({
                 >
                   {/* Outer ornamental frame */}
                   <div className="absolute inset-2 border border-[#d4af5a]/30 rounded-2xl pointer-events-none" />
-                  <div className="w-24 h-24 rounded-full bg-[#d4af5a]/10 border border-[#d4af5a]/40 flex items-center justify-center mb-4 shadow-inner group-hover:scale-110 transition-transform">
-                    <Sparkles className="w-10 h-10 text-[#d4af5a] animate-pulse" />
+                  <div className="w-24 h-24 rounded-full bg-[#d4af5a]/10 border border-[#d4af5a]/40 flex items-center justify-center mb-4 shadow-inner group-hover:scale-110 transition-transform text-[#d4af5a]">
+                    <BrandIconMark className="w-12 h-12" />
                   </div>
                   <h3 className="font-serif font-bold text-[#f2ede4] text-lg uppercase tracking-widest mb-1">
                     TAROT TALK

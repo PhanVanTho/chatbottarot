@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { View } from '../types';
+import { BrandIconMark } from './common/BrandLogo';
 import {
   Sparkles, ShieldCheck, Scale, FileText, Zap,
   ArrowUp, Lock, CheckCircle2, Heart, BookOpen, Compass
@@ -35,14 +36,14 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Column 1: Brand & Cosmic Vision (Col span 4) */}
         <div className="lg:col-span-4 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-pink-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-purple-600/30">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+            <div className="w-10 h-10 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+              <BrandIconMark className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 dark:from-purple-300 dark:via-pink-300 dark:to-amber-300 bg-clip-text text-transparent font-title tracking-tight">
+              <span className="text-xl font-bold text-[#1e1435] dark:text-[#f2ede4] font-serif tracking-[0.12em]">
                 TAROT TALK
               </span>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-purple-700 dark:text-purple-300">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-[#d4af5a]">
                 {lang === 'en' ? 'Unveil Your Destiny' : 'Thấu Hiểu Vận Mệnh'}
               </p>
             </div>

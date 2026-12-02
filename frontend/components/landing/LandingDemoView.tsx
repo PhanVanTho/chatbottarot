@@ -8,6 +8,7 @@ import { PolicyTabId } from '../../utils/legalContent';
 import ThemeLanguageControls from '../ThemeLanguageControls';
 import SupportChatWidget from './SupportChatWidget';
 import toast from 'react-hot-toast';
+import { BrandIconMark } from '../common/BrandLogo';
 import {
   Sparkles,
   Compass,
@@ -609,9 +610,9 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-9 h-9 rounded-full border border-amber-600/40 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-amber-700 dark:text-[#d4af5a] shrink-0">
-                <Sparkles className="w-4 h-4" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+                <BrandIconMark className="w-6 h-6" />
               </div>
               <div className="min-w-0">
                 <span className="font-serif font-bold text-sm sm:text-lg tracking-tight block truncate">

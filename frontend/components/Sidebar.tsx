@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { User, View } from '../types';
 import { api, API_ROOT } from '../api';
-import { Sparkles, ShieldCheck, X } from 'lucide-react';
+import { ShieldCheck, X } from 'lucide-react';
+import { BrandIconMark } from './common/BrandLogo';
 import { PolicyTabId } from '../utils/legalContent';
 import { useLanguage } from '../contexts/LanguageContext';
 import ThemeLanguageControls from './ThemeLanguageControls';
@@ -177,8 +178,8 @@ const Sidebar: React.FC<SidebarProps> = ({
                   className="w-9 h-9 object-contain rounded-full shadow-lg shadow-purple-500/20 shrink-0"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-full border border-amber-500/40 bg-amber-500/10 flex items-center justify-center text-amber-500 dark:text-amber-300 shrink-0">
-                  <Sparkles className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/10 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+                  <BrandIconMark className="w-6 h-6" />
                 </div>
               )}
               <div className="min-w-0">

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { api } from '../../api';
-import { MessageCircle, X, Send, Sparkles, Loader2, ShieldAlert, Bot } from 'lucide-react';
+import { MessageCircle, X, Send, Sparkles, Loader2, ShieldAlert } from 'lucide-react';
+import { BrandIconMark } from '../common/BrandLogo';
 
 interface SupportChatWidgetProps {
   language: 'vi' | 'en';
@@ -128,8 +129,8 @@ export const SupportChatWidget: React.FC<SupportChatWidgetProps> = ({
           {/* Header */}
           <div className="px-4 py-3 border-b border-[#e2d6bc] dark:border-white/10 bg-white/80 dark:bg-[#07060d]/80 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/12 flex items-center justify-center text-amber-700 dark:text-[#d4af5a] shrink-0">
-                <Bot className="w-4 h-4" />
+              <div className="w-9 h-9 rounded-xl border border-amber-600/35 dark:border-[#d4af5a]/40 bg-amber-500/12 flex items-center justify-center text-[#1e1435] dark:text-[#d4af5a] shrink-0">
+                <BrandIconMark className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <h3 className="font-serif font-bold text-sm text-[#1e1435] dark:text-[#f2ede4] truncate">
