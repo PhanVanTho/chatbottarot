@@ -161,7 +161,7 @@ const AppContent: React.FC = () => {
     maintenance_banner_text?: string;
   }>({
     logo_url: '',
-    site_title: 'Tarot Talk',
+    site_title: 'Chatbot Tarot',
     maintenance_banner_enabled: false,
     maintenance_banner_text: ''
   });
@@ -169,10 +169,11 @@ const AppContent: React.FC = () => {
   const fetchSiteConfig = async () => {
     try {
       const config = await api.getSiteConfig();
-      setSiteConfig(config);
-      if (config.site_title) {
-        document.title = config.site_title;
-      }
+      const normalizedTitle = config.site_title
+        ? config.site_title.replace(/tarot\s*talk/gi, 'Chatbot Tarot')
+        : 'Chatbot Tarot';
+      setSiteConfig({ ...config, site_title: normalizedTitle });
+      document.title = normalizedTitle;
     } catch (err) {
       console.error('Failed to fetch site config', err);
     }
