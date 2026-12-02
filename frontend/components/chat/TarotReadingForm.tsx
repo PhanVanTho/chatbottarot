@@ -429,7 +429,15 @@ const TarotReadingForm: React.FC<TarotReadingFormProps> = ({
   const { t, language } = useLanguage();
   const [deck, setDeck] = useState<CardInfo[]>([]);
   const [selectedField, setSelectedField] = useState('Tình cảm');
-  const [context, setContext] = useState('');
+  const [context, setContext] = useState(() => {
+    try {
+      const prefill = sessionStorage.getItem('tarot_prefill_question') || '';
+      if (prefill) sessionStorage.removeItem('tarot_prefill_question');
+      return prefill;
+    } catch {
+      return '';
+    }
+  });
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [revealedSlots, setRevealedSlots] = useState<[boolean, boolean, boolean]>([false, false, false]);
   const [activeBackdropIndex, setActiveBackdropIndex] = useState<number | null>(null);

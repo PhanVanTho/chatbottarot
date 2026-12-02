@@ -525,12 +525,22 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
   const customQuestionCheck = trimmedCustomQuestion
     ? validateQuestionInput(trimmedCustomQuestion, language)
     : { valid: true };
-  const activePreviewQuestion =
-    trimmedCustomQuestion && customQuestionCheck.valid
-      ? trimmedCustomQuestion
-      : isEn
-      ? selectedPresetQuestion.questionEn
-      : selectedPresetQuestion.questionVi;
+  const activePreviewQuestion = isEn
+    ? selectedPresetQuestion.questionEn
+    : selectedPresetQuestion.questionVi;
+
+  const handleLaunchCustomReading = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!customQuestionCheck.valid) return;
+    if (trimmedCustomQuestion) {
+      try {
+        sessionStorage.setItem('tarot_prefill_question', trimmedCustomQuestion);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    onNavigateView('chat');
+  };
 
   const contactCategories: Array<{ id: ContactCategory; vi: string; en: string }> = [
     { id: 'question', vi: 'Thắc mắc dịch vụ', en: 'General Inquiry' },
@@ -890,14 +900,13 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
                 aria-label={isEn ? 'Sample Questions' : 'Câu hỏi mẫu'}
               >
                 {PREVIEW_QUESTIONS.map((q) => {
-                  const active = selectedQuestionId === q.id && !trimmedCustomQuestion;
+                  const active = selectedQuestionId === q.id;
                   return (
                     <button
                       key={q.id}
                       type="button"
                       onClick={() => {
                         setSelectedQuestionId(q.id);
-                        setCustomPreviewQuestion('');
                       }}
                       className={`min-h-[44px] w-full px-4 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         active
@@ -923,13 +932,15 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
               </div>
             </div>
 
-            {/* Custom Question Input + QuestionGuard Check */}
-            <div className="space-y-2">
+            {/* Direct 3D Dome Handoff for Real AI 3-Card Reading */}
+            <form onSubmit={handleLaunchCustomReading} className="space-y-2.5 pt-1">
               <label
                 htmlFor="landing-preview-custom-question"
                 className="text-xs font-semibold text-[#1e1435] dark:text-[#f2ede4] block"
               >
-                {isEn ? '2. Or type your own question (max 160 chars)' : '2. Hoặc tự nhập câu hỏi thử (tối đa 160 ký tự)'}
+                {isEn
+                  ? '2. Ask your own question with real 3-card AI'
+                  : '2. Hỏi câu hỏi của riêng bạn với AI 3 lá thật'}
               </label>
               <div className="relative">
                 <input
@@ -940,8 +951,8 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
                   onChange={(e) => setCustomPreviewQuestion(e.target.value)}
                   placeholder={
                     isEn
-                      ? 'Example: Should I accept the project lead offer?'
-                      : 'Ví dụ: Có nên nhận dự án mới vào cuối tháng này?'
+                      ? 'Type your real question and draw 3 cards...'
+                      : 'Nhập băn khoăn thật của bạn để rút 3 lá AI...'
                   }
                   className={`w-full min-h-[44px] rounded-xl border px-3.5 pr-12 text-xs sm:text-sm bg-[#fbf9f4]/90 dark:bg-[#0d0b16]/85 text-[#1e1435] dark:text-[#f2ede4] placeholder:text-[#5e5374]/75 dark:placeholder:text-[#b4adc2]/65 outline-none transition-colors ${
                     !customQuestionCheck.valid
@@ -962,7 +973,19 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
                   <span>{customQuestionCheck.message}</span>
                 </p>
               )}
-            </div>
+              <button
+                type="submit"
+                disabled={!customQuestionCheck.valid}
+                className="min-h-[44px] w-full rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold bg-[#1e1435] dark:bg-[#d4af5a] text-[#f8f6f0] dark:text-[#07060d] hover:opacity-92 disabled:opacity-50 transition-opacity flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>
+                  {isEn
+                    ? `Draw 3 AI Cards (${freeReadingsLimit} Free Uses)`
+                    : `Rút 3 Lá AI Thật (Miễn Phí ${freeReadingsLimit} Lần)`}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
           </div>
 
           {/* Right 7 cols: 3 Flippable Cards + Question-Aligned AI Excerpt */}
@@ -1074,22 +1097,15 @@ export const LandingDemoView: React.FC<LandingDemoViewProps> = ({
                     const snippet = isEn
                       ? revealedPreviewCard.answerEn[selectedQuestionId]
                       : revealedPreviewCard.answerVi[selectedQuestionId];
-                    const customSnippet = isEn
-                      ? revealedPreviewCard.customEn
-                      : revealedPreviewCard.customVi;
                     return (
                       <div className="space-y-2 text-sm leading-relaxed text-[#5e5374] dark:text-[#b4adc2]">
                         <p className="font-semibold text-[#1e1435] dark:text-[#f2ede4]">
-                          {trimmedCustomQuestion
-                            ? isEn
-                              ? `Reading signal for "${trimmedCustomQuestion}": ${revealedPreviewCard.name}`
-                              : `Gợi ý riêng cho "${trimmedCustomQuestion}": Lá ${revealedPreviewCard.name}`
-                            : snippet.verdict}
+                          {snippet.verdict}
                         </p>
-                        <p>{trimmedCustomQuestion ? customSnippet.detail : snippet.detail}</p>
+                        <p>{snippet.detail}</p>
                         <p className="text-xs font-medium text-amber-800 dark:text-[#d4af5a]">
                           {isEn ? 'Suggested step: ' : 'Hành động gợi ý: '}
-                          {trimmedCustomQuestion ? customSnippet.action : snippet.action}
+                          {snippet.action}
                         </p>
                       </div>
                     );
