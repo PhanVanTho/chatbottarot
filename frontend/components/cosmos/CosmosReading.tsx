@@ -138,6 +138,19 @@ export const CosmosReading: React.FC<CosmosReadingProps> = ({
     }
   }, [state.activeSlot, state.revealedSlots, state.pickedIndices, state.deck, onActiveCardChange]);
 
+  // Prefill question from Landing Page handoff
+  useEffect(() => {
+    try {
+      const prefill = sessionStorage.getItem('tarot_prefill_question');
+      if (prefill) {
+        dispatch({ type: 'SET_CONTEXT', context: prefill });
+        sessionStorage.removeItem('tarot_prefill_question');
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   // Restore picked/revealed draft if user returned from login page reload
   useEffect(() => {
     try {
