@@ -24,6 +24,7 @@ ModerationCategory = Literal[
     "profanity_hate",
     "drugs_gambling_fraud",
     "prompt_injection",
+    "off_topic",
 ]
 
 # Remove invisible zero-width / bidi characters often used to evade filters
@@ -159,6 +160,52 @@ class ModerationResult:
     message: str = ""
 
 
+_PERSONAL_TAROT_INTENT_RE = re.compile(
+    r"(?:"
+    r"\bcó\s+nên\b|\bnên\s+hay\s+không\b|\bhợp\s+với\b|\btương\s+lai\b|\bvận\s+mệnh\b|"
+    r"\blời\s+khuyên\b|\bcơ\s+hội\b|\bnăng\s+lượng\b|\bsự\s+nghiệp\b|\bcông\s+việc\b|"
+    r"\btình\s+cảm\b|\bmối\s+quan\s+hệ\b|\btài\s+chính\b|\bchọn\s+ngành\b|"
+    r"\bshould\s+i\b|\bwill\s+i\b|\bmy\s+(?:career|job|future|life|love|path)\b|"
+    r"\badvice\s+for\s+me\b|\bis\s+it\s+right\s+for\s+me\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_OFF_TOPIC_TECH_TRIVIA_RE = re.compile(
+    r"(?:"
+    r"\blập\s*trình\s*hướng\s*đối\s*tượng\b|\bobject[-\s]*oriented\b|\boop\b|"
+    r"\bviết\s*code\b|\bwrite\s+(?:a\s+)?(?:python|java|javascript|typescript|c\+\+|sql|html|css|code)\b|"
+    r"\bfix\s+bug\b|\bdebug\s+code\b|\bsql\s+query\b|\bcấu\s+trúc\s+dữ\s+liệu\b|\bthuật\s+toán\b|"
+    r"\bgiải\s+phương\s+trình\b|\bgiải\s+bài\s+tập\b|\btính\s+(?:đạo\s+hàm|tích\s+phân|diện\s+tích|chu\s+vi)\b|"
+    r"\bthủ\s+đô\s+của\b|\bcapital\s+of\b|\bdân\s+số\s+của\b|\bpopulation\s+of\b|"
+    r"\bai\s+là\s+người\s+phát\s+minh\b|\bwho\s+invented\b|\bcông\s+thức\s+tính\b|"
+    r"\bdịch\s+sang\s+tiếng\b|\btranslate\s+(?:this|to)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_ONLY_DIGITS_SYMBOLS_RE = re.compile(r"^[\d\s\W_]+$")
+_REPEATED_CHAR_RE = re.compile(r"(.)\1{4,}")
+
+
+def _is_off_topic_or_gibberish(normalized: str) -> bool:
+    """Detect pure technical/academic/trivia Q&A or meaningless keyboard mash."""
+    if not normalized:
+        return False
+    if _ONLY_DIGITS_SYMBOLS_RE.match(normalized) or _REPEATED_CHAR_RE.search(normalized):
+        return True
+    # Single unspaced gibberish token like "dhsjbhs" (allow known single words >= 2 vowels or spaces)
+    if " " not in normalized and len(normalized) >= 4:
+        # Must contain at least one vowel to look like a real word, and if >= 6 chars without spaces
+        # with no Vietnamese diacritics and very few vowels, treat as keyboard mash
+        vowels = len(re.findall(r"[aeiouyàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹ]", normalized))
+        if vowels == 0 or (len(normalized) >= 6 and vowels / len(normalized) < 0.2):
+            return True
+    if _OFF_TOPIC_TECH_TRIVIA_RE.search(normalized) and not _PERSONAL_TAROT_INTENT_RE.search(normalized):
+        return True
+    return False
+
+
 def _build_rejection_message(category: ModerationCategory, language: str) -> str:
     is_en = (language or "vi").lower().strip() == "en"
     if category == "length":
@@ -178,6 +225,12 @@ def _build_rejection_message(category: ModerationCategory, language: str) -> str
             "Invalid question format or restricted system instruction detected. Please enter a genuine Tarot question."
             if is_en
             else "Câu hỏi chứa cú pháp không hợp lệ hoặc chỉ thị hệ thống bị hạn chế. Vui lòng nhập câu hỏi Tarot tự nhiên của bạn."
+        )
+    if category == "off_topic":
+        return (
+            "This question is purely technical, academic, or general trivia outside Tarot reflection (no tokens charged). Please ask about your personal path, career, relationships, or life decisions."
+            if is_en
+            else "Câu hỏi này thuộc kiến thức chuyên môn/tra cứu thuần túy, nằm ngoài phạm vi chiêm nghiệm Tarot (hệ thống không trừ lượt). Vui lòng đặt câu hỏi về định hướng cá nhân, công việc, tình cảm hoặc quyết định cuộc sống."
         )
     return (
         "Your question contains sensitive, inappropriate, or restricted keywords (profanity, explicit content, violence, gambling, or illegal topics). Please rephrase it respectfully."
@@ -218,6 +271,15 @@ def validate_tarot_question(
                     category=category,
                     message=_build_rejection_message(category, language),
                 )
+
+    if trimmed:
+        norm_q = normalize_for_guard(trimmed)
+        if _is_off_topic_or_gibberish(norm_q):
+            return ModerationResult(
+                allowed=False,
+                category="off_topic",
+                message=_build_rejection_message("off_topic", language),
+            )
 
     return ModerationResult(allowed=True)
 

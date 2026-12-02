@@ -7,7 +7,8 @@ export type QuestionGuardCategory =
   | 'explicit_nsfw'
   | 'profanity_hate'
   | 'drugs_gambling_fraud'
-  | 'prompt_injection';
+  | 'prompt_injection'
+  | 'off_topic';
 
 export interface QuestionValidationResult {
   valid: boolean;
@@ -45,6 +46,33 @@ const MODERATION_RULES: Array<[QuestionGuardCategory, RegExp]> = [
   ],
 ];
 
+const PERSONAL_TAROT_INTENT_REGEX =
+  /(?:\bcó\s+nên\b|\bnên\s+hay\s+không\b|\bhợp\s+với\b|\btương\s+lai\b|\bvận\s+mệnh\b|\blời\s+khuyên\b|\bcơ\s+hội\b|\bnăng\s+lượng\b|\bsự\s+nghiệp\b|\bcông\s+việc\b|\btình\s+cảm\b|\bmối\s+quan\s+hệ\b|\btài\s+chính\b|\bchọn\s+ngành\b|\bshould\s+i\b|\bwill\s+i\b|\bmy\s+(?:career|job|future|life|love|path)\b|\badvice\s+for\s+me\b|\bis\s+it\s+right\s+for\s+me\b)/i;
+
+const OFF_TOPIC_TECH_TRIVIA_REGEX =
+  /(?:\blập\s*trình\s*hướng\s*đối\s*tượng\b|\bobject[-\s]*oriented\b|\boop\b|\bviết\s*code\b|\bwrite\s+(?:a\s+)?(?:python|java|javascript|typescript|c\+\+|sql|html|css|code)\b|\bfix\s+bug\b|\bdebug\s+code\b|\bsql\s+query\b|\bcấu\s+trúc\s+dữ\s+liệu\b|\bthuật\s+toán\b|\bgiải\s+phương\s+trình\b|\bgiải\s+bài\s+tập\b|\btính\s+(?:đạo\s+hàm|tích\s+phân|diện\s+tích|chu\s+vi)\b|\bthủ\s+đô\s+của\b|\bcapital\s+of\b|\bdân\s+số\s+của\b|\bpopulation\s+of\b|\bai\s+là\s+người\s+phát\s+minh\b|\bwho\s+invented\b|\bcông\s+thức\s+tính\b|\bdịch\s+sang\s+tiếng\b|\btranslate\s+(?:this|to)\b)/i;
+
+const ONLY_DIGITS_SYMBOLS_REGEX = /^[\d\s\W_]+$/;
+const REPEATED_CHAR_REGEX = /(.)\1{4,}/;
+const VOWEL_REGEX = /[aeiouyàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹ]/g;
+
+function isOffTopicOrGibberish(normalized: string): boolean {
+  if (!normalized) return false;
+  if (ONLY_DIGITS_SYMBOLS_REGEX.test(normalized) || REPEATED_CHAR_REGEX.test(normalized)) {
+    return true;
+  }
+  if (!normalized.includes(' ') && normalized.length >= 4) {
+    const vowels = (normalized.match(VOWEL_REGEX) || []).length;
+    if (vowels === 0 || (normalized.length >= 6 && vowels / normalized.length < 0.2)) {
+      return true;
+    }
+  }
+  if (OFF_TOPIC_TECH_TRIVIA_REGEX.test(normalized) && !PERSONAL_TAROT_INTENT_REGEX.test(normalized)) {
+    return true;
+  }
+  return false;
+}
+
 function getMessage(category: QuestionGuardCategory, language: 'vi' | 'en' | string): string {
   const isEn = (language || 'vi').toLowerCase().trim() === 'en';
   if (category === 'length') {
@@ -61,6 +89,11 @@ function getMessage(category: QuestionGuardCategory, language: 'vi' | 'en' | str
     return isEn
       ? 'Invalid phrasing detected. Please enter a natural Tarot question.'
       : 'Câu hỏi chứa cú pháp không hợp lệ hoặc chỉ thị bị hạn chế. Vui lòng nhập câu hỏi Tarot tự nhiên.';
+  }
+  if (category === 'off_topic') {
+    return isEn
+      ? 'This question is purely technical, academic, or general trivia outside Tarot reflection (no tokens charged). Please ask about your personal path, career, relationships, or life decisions.'
+      : 'Câu hỏi này thuộc kiến thức chuyên môn/tra cứu thuần túy, nằm ngoài phạm vi chiêm nghiệm Tarot (hệ thống không trừ lượt). Vui lòng đặt câu hỏi về định hướng cá nhân, công việc, tình cảm hoặc quyết định cuộc sống.';
   }
   return isEn
     ? 'Your question contains restricted or sensitive keywords. Please rephrase respectfully.'
@@ -98,6 +131,14 @@ export function validateQuestionInput(
         message: getMessage(category, language),
       };
     }
+  }
+
+  if (isOffTopicOrGibberish(lower)) {
+    return {
+      valid: false,
+      category: 'off_topic',
+      message: getMessage('off_topic', language),
+    };
   }
 
   return { valid: true };
