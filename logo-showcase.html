@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Talk — Brand Identity &amp; Vector Logo Guidelines</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ivory-bg: #f8f6f0;
+            --ivory-surface: #ffffff;
+            --ivory-border: #dfd6c3;
+            --ivory-text: #1e1435;
+            --ivory-muted: #5e5374;
+
+            --dark-bg: #07060d;
+            --dark-surface: #0f0e17;
+            --dark-border: rgba(232, 220, 198, 0.14);
+            --dark-text: #f8f6f0;
+            --dark-muted: #9b94ad;
+
+            --gold-accent: #c89d54;
+            --gold-dark: #9e7632;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--ivory-bg);
+            color: var(--ivory-text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            line-height: 1.6;
+        }
+
+        .font-editorial {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .font-prose {
+            font-family: 'Lora', Georgia, serif;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Editorial Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(248, 246, 240, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--ivory-border);
+        }
+
+        .topbar-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand-label {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .brand-label strong {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .brand-label span {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--ivory-muted);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ivory-muted);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--ivory-text);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* Hero / Manifesto */
+        .hero {
+            padding: 72px 0 56px;
+            border-bottom: 1px solid var(--ivory-border);
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 48px;
+            align-items: end;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold-dark);
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 4vw, 52px);
+            font-weight: 500;
+            line-height: 1.12;
+            letter-spacing: -0.015em;
+            color: var(--ivory-text);
+        }
+
+        .hero-meta {
+            border-left: 1px solid var(--ivory-border);
+            padding-left: 32px;
+        }
+
+        .hero-meta p {
+            font-family: 'Lora', serif;
+            font-size: 15px;
+            color: var(--ivory-muted);
+            margin-bottom: 20px;
+        }
+
+        .spec-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--ivory-border);
+        }
+
+        .spec-item span {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--ivory-muted);
+        }
+
+        .spec-item strong {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ivory-text);
+        }
+
+        /* Concept Section */
+        .concept-section {
+            padding: 80px 0;
+            border-bottom: 1px solid var(--ivory-border);
+        }
+
+        .concept-header {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 48px;
+            margin-bottom: 48px;
+            align-items: start;
+        }
+
+        .concept-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gold-dark);
+            margin-bottom: 10px;
+        }
+
+        .concept-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .concept-subtitle {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--ivory-muted);
+        }
+
+        .concept-rationale p {
+            font-family: 'Lora', serif;
+            font-size: 15.5px;
+            color: var(--ivory-text);
+            margin-bottom: 16px;
+        }
+
+        .pillars {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pillar-tag {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            padding: 5px 12px;
+            border: 1px solid var(--ivory-border);
+            background: var(--ivory-surface);
+            color: var(--ivory-muted);
+        }
+
+        /* 3 Contexts Editorial Grid (Sharp architectural borders) */
+        .contexts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.25fr;
+            border: 1px solid var(--ivory-border);
+            background: var(--ivory-border);
+            gap: 1px;
+            margin-bottom: 32px;
+        }
+
+        .context-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 340px;
+        }
+
+        .context-dark {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+            background-image: radial-gradient(circle at 80% 15%, rgba(200, 157, 84, 0.09) 0%, transparent 55%);
+        }
+
+        .context-light {
+            background-color: var(--ivory-bg);
+            color: var(--ivory-text);
+            background-image: radial-gradient(circle at 20% 85%, rgba(200, 157, 84, 0.08) 0%, transparent 55%);
+        }
+
+        .context-mockup {
+            background-color: #111019;
+            color: var(--dark-text);
+        }
+
+        .panel-label {
+            padding: 14px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .context-dark .panel-label,
+        .context-mockup .panel-label {
+            border-bottom: 1px solid var(--dark-border);
+            color: var(--dark-muted);
+        }
+
+        .context-light .panel-label {
+            border-bottom: 1px solid var(--ivory-border);
+            color: var(--ivory-muted);
+        }
+
+        .panel-stage {
+            flex: 1;
+            padding: 36px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .stage-full {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+        }
+
+        .stage-divider {
+            width: 40px;
+            height: 1px;
+            opacity: 0.2;
+            background: currentColor;
+        }
+
+        .stage-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stage-icon {
+            width: 56px;
+            height: 56px;
+        }
+
+        .stage-icon-gold {
+            width: 56px;
+            height: 56px;
+            color: var(--gold-accent);
+        }
+
+        /* Realistic Chatbot Mockup */
+        .chat-mockup-wrap {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            background: #0a0910;
+        }
+
+        .mock-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border: 1px solid var(--dark-border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .mock-header-logo {
+            height: 26px;
+            width: auto;
+            color: var(--dark-text);
+        }
+
+        .mock-nav-pills {
+            display: flex;
+            gap: 10px;
+            font-size: 10px;
+            color: var(--dark-muted);
+        }
+
+        .mock-token-pill {
+            padding: 2px 8px;
+            border: 1px solid rgba(200, 157, 84, 0.35);
+            color: var(--gold-accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+        }
+
+        .mock-chat-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 8px 4px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .mock-user-msg {
+            align-self: flex-end;
+            max-width: 82%;
+            padding: 9px 12px;
+            background: rgba(232, 220, 198, 0.08);
+            border: 1px solid var(--dark-border);
+            font-size: 11.5px;
+            color: #e8e4f0;
+        }
+
+        .mock-bot-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .mock-bot-avatar {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border: 1px solid rgba(200, 157, 84, 0.4);
+            background: #141220;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-accent);
+            padding: 4px;
+        }
+
+        .mock-bot-avatar svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .mock-bot-msg {
+            padding: 10px 12px;
+            border: 1px solid var(--dark-border);
+            background: rgba(255, 255, 255, 0.025);
+            font-size: 11.5px;
+            line-height: 1.5;
+            color: #d6d1e0;
+        }
+
+        .mock-cards-mini {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .mock-card-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            padding: 3px 7px;
+            border: 1px solid rgba(200, 157, 84, 0.3);
+            color: var(--gold-accent);
+            background: rgba(200, 157, 84, 0.06);
+        }
+
+        /* Scalability & Actions Bar */
+        .inspection-bar {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            border: 1px solid var(--ivory-border);
+            background: var(--ivory-surface);
+        }
+
+        .scale-matrix {
+            padding: 24px 28px;
+            border-right: 1px solid var(--ivory-border);
+        }
+
+        .sub-heading {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--ivory-muted);
+            margin-bottom: 18px;
+        }
+
+        .scale-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .scale-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scale-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed var(--ivory-border);
+            padding: 6px;
+        }
+
+        .scale-box.dark-swatch {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+            border-color: transparent;
+        }
+
+        .scale-box.light-swatch {
+            background: var(--ivory-bg);
+            color: var(--ivory-text);
+        }
+
+        .scale-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--ivory-muted);
+        }
+
+        /* Browser Favicon Simulation */
+        .favicon-sim {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            background: #1c1b24;
+            color: #e2e0eb;
+            font-size: 11px;
+            border: 1px solid #2e2c3a;
+            margin-left: auto;
+            align-self: center;
+        }
+
+        .favicon-sim svg {
+            width: 16px;
+            height: 16px;
+            color: var(--gold-accent);
+        }
+
+        /* Export / Copy Controls */
+        .export-panel {
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            background: #fdfcf9;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-copy {
+            appearance: none;
+            cursor: pointer;
+            padding: 10px 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            border: 1px solid var(--ivory-text);
+            background: var(--ivory-text);
+            color: var(--ivory-bg);
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-copy:hover {
+            background: #342457;
+            border-color: #342457;
+        }
+
+        .btn-copy.secondary {
+            background: transparent;
+            color: var(--ivory-text);
+        }
+
+        .btn-copy.secondary:hover {
+            background: rgba(30, 20, 53, 0.06);
+        }
+
+        .btn-copy.copied {
+            background: #14532d;
+            border-color: #14532d;
+            color: #ffffff;
+        }
+
+        .code-toggle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--gold-dark);
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            padding: 0;
+        }
+
+        .svg-drawer {
+            display: none;
+            margin-top: 16px;
+            border: 1px solid var(--ivory-border);
+            background: #0d0c14;
+            color: #d6d1e0;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            line-height: 1.55;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .svg-drawer.open {
+            display: block;
+        }
+
+        footer {
+            padding: 48px 0 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--ivory-muted);
+        }
+
+        @media (max-width: 1080px) {
+            .hero,
+            .concept-header,
+            .contexts-grid,
+            .inspection-bar {
+                grid-template-columns: 1fr;
+            }
+            .hero-meta {
+                border-left: none;
+                border-top: 1px solid var(--ivory-border);
+                padding-left: 0;
+                padding-top: 24px;
+            }
+            .scale-matrix {
+                border-right: none;
+                border-bottom: 1px solid var(--ivory-border);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-label">
+                <strong>TAROT TALK</strong>
+                <span>Brand Identity &amp; Vector System</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#concept-1">01 · Geometric Monogram</a></li>
+                <li><a href="#concept-2">02 · Editorial Line-Art</a></li>
+                <li><a href="#concept-3">03 · Typographic Ligature</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- HERO MANIFESTO -->
+        <section class="hero">
+            <div>
+                <div class="eyebrow">Anti-Cliché Identity Architecture</div>
+                <h1>Giao điểm giữa<br>Cổ điển Huyền học &amp; Trí tuệ Đối thoại.</h1>
+            </div>
+            <div class="hero-meta">
+                <p>
+                    Loại bỏ hoàn toàn các biểu tượng sáo rỗng (quả cầu pha lê, bàn tay phù thủy, gradient tím-xanh đại trà).
+                    Bộ nhận diện được xây dựng trên hệ màu thực tế của dự án <strong>Tarot Talk</strong>:
+                    <em>Mystic Dark</em> (<code>#07060d</code>) và <em>Celestial Ivory</em> (<code>#f8f6f0</code>).
+                </p>
+                <div class="spec-strip">
+                    <div class="spec-item">
+                        <span>Icon Grid</span>
+                        <strong>100 × 100 px</strong>
+                    </div>
+                    <div class="spec-item">
+                        <span>Lockup Grid</span>
+                        <strong>320 × 80 px</strong>
+                    </div>
+                    <div class="spec-item">
+                        <span>Color System</span>
+                        <strong>currentColor</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             CONCEPT 01: MINIMALIST GEOMETRIC / MONOGRAM
+             ========================================================= -->
+        <section id="concept-1" class="concept-section">
+            <div class="concept-header">
+                <div>
+                    <div class="concept-index">Concept 01 / 03</div>
+                    <h2 class="concept-title">The Conversational Arcana</h2>
+                    <div class="concept-subtitle">Minimalist Geometric · Monogram</div>
+                </div>
+                <div class="concept-rationale">
+                    <p>
+                        Lấy cảm hứng từ tỷ lệ vàng của lá bài Tarot truyền thống kết hợp với đường cắt góc đối thoại (dialogue aperture) ở cạnh dưới bên trái. Bên trong khung bài là trục đối xứng hình chữ <strong>T</strong> nâng đỡ ngôi sao Bắc Đẩu 4 cánh — điểm sáng dẫn lối của trí tuệ nhân tạo.
+                    </p>
+                    <div class="pillars">
+                        <span class="pillar-tag">Tỷ lệ lá bài 5:7</span>
+                        <span class="pillar-tag">Khẩu độ đối thoại</span>
+                        <span class="pillar-tag">Ngôi sao dẫn lối Polaris</span>
+                        <span class="pillar-tag">Tối ưu Favicon 16px</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contexts-grid">
+                <!-- Dark Mode -->
+                <div class="context-panel context-dark">
+                    <div class="panel-label">
+                        <span>01A · Mystic Dark</span>
+                        <span>#07060D</span>
+                    </div>
+                    <div class="panel-stage">
+                        <svg id="c1-full" class="stage-full" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="translate(8, 4) scale(0.72)">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </g>
+                            <text x="92" y="42" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="25" font-weight="600" letter-spacing="4">TAROT TALK</text>
+                            <line x1="94" y1="53" x2="122" y2="53" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+                            <text x="130" y="56.5" fill="currentColor" font-family="'Outfit', sans-serif" font-size="9.5" font-weight="400" letter-spacing="3.5" opacity="0.72">ARCANA INTELLIGENCE</text>
+                        </svg>
+                        <div class="stage-divider"></div>
+                        <div class="stage-icon-row">
+                            <svg id="c1-icon" class="stage-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </svg>
+                            <svg class="stage-icon-gold" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Light Mode -->
+                <div class="context-panel context-light">
+                    <div class="panel-label">
+                        <span>01B · Celestial Ivory</span>
+                        <span>#F8F6F0</span>
+                    </div>
+                    <div class="panel-stage">
+                        <svg class="stage-full" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="translate(8, 4) scale(0.72)">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </g>
+                            <text x="92" y="42" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="25" font-weight="600" letter-spacing="4">TAROT TALK</text>
+                            <line x1="94" y1="53" x2="122" y2="53" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+                            <text x="130" y="56.5" fill="currentColor" font-family="'Outfit', sans-serif" font-size="9.5" font-weight="400" letter-spacing="3.5" opacity="0.72">ARCANA INTELLIGENCE</text>
+                        </svg>
+                        <div class="stage-divider"></div>
+                        <div class="stage-icon-row">
+                            <svg class="stage-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </svg>
+                            <svg class="stage-icon" style="color: #9e7632;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UI Mockup -->
+                <div class="context-panel context-mockup">
+                    <div class="panel-label">
+                        <span>01C · Chatbot UI Mockup</span>
+                        <span>Header + Avatar</span>
+                    </div>
+                    <div class="chat-mockup-wrap">
+                        <div class="mock-header">
+                            <svg class="mock-header-logo" viewBox="0 0 320 80" fill="none">
+                                <g transform="translate(8, 4) scale(0.72)">
+                                    <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                    <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                    <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                    <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                                </g>
+                                <text x="92" y="42" fill="currentColor" font-family="'Playfair Display', serif" font-size="25" font-weight="600" letter-spacing="4">TAROT TALK</text>
+                                <text x="94" y="56.5" fill="currentColor" font-family="'Outfit', sans-serif" font-size="9.5" letter-spacing="3.5" opacity="0.65">ARCANA INTELLIGENCE</text>
+                            </svg>
+                            <div class="mock-nav-pills">
+                                <span class="mock-token-pill">120 Tokens</span>
+                            </div>
+                        </div>
+                        <div class="mock-chat-body">
+                            <div class="mock-user-msg">Sự nghiệp quý tới của mình có bước ngoặt nào không?</div>
+                            <div class="mock-bot-row">
+                                <div class="mock-bot-avatar">
+                                    <svg viewBox="0 0 100 100" fill="none">
+                                        <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                        <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                        <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                        <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="mock-bot-msg">
+                                    Trải bài 3 lá cho thấy sự chuyển dịch từ tĩnh sang động. Lá <strong>The Chariot</strong> nhấn mạnh quyền tự chủ...
+                                    <div class="mock-cards-mini">
+                                        <span class="mock-card-chip">I. The Hermit</span>
+                                        <span class="mock-card-chip">II. The Chariot</span>
+                                        <span class="mock-card-chip">III. Ace of Wands</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scalability & Copy Bar -->
+            <div class="inspection-bar">
+                <div class="scale-matrix">
+                    <div class="sub-heading">Scalability Matrix &amp; Favicon 16px Legibility Test</div>
+                    <div class="scale-row">
+                        <div class="scale-item">
+                            <div class="scale-box dark-swatch">
+                                <svg width="16" height="16" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                    <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                    <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                    <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">16px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box dark-swatch">
+                                <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                    <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                    <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                    <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">32px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box light-swatch">
+                                <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                    <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                    <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                    <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">64px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box light-swatch">
+                                <svg width="128" height="128" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                    <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                    <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                    <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">128px</span>
+                        </div>
+                        <div class="favicon-sim">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <path d="M 24 12 H 76 V 78 H 41 L 24 90 V 12 Z" stroke="currentColor" stroke-width="5.5"/>
+                                <path d="M 35 25 H 65" stroke="currentColor" stroke-width="4.8" stroke-linecap="square"/>
+                                <path d="M 50 25 V 33 M 50 61 V 68" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/>
+                                <path d="M 50 33 Q 50 47 64 47 Q 50 47 50 61 Q 50 47 36 47 Q 50 47 50 33 Z" fill="currentColor"/>
+                            </svg>
+                            <span>Tarot Talk — Tab</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="export-panel">
+                    <div>
+                        <div class="sub-heading">Clean Vector Source (SVG)</div>
+                        <div class="btn-group">
+                            <button class="btn-copy" onclick="copySvg('c1-icon', this)">Copy Icon SVG (100×100)</button>
+                            <button class="btn-copy secondary" onclick="copySvg('c1-full', this)">Copy Full Logo (320×80)</button>
+                        </div>
+                    </div>
+                    <button class="code-toggle" onclick="toggleDrawer('drawer-c1', 'c1-icon')">Xem / Ẩn mã nguồn SVG</button>
+                </div>
+            </div>
+            <pre id="drawer-c1" class="svg-drawer"></pre>
+        </section>
+
+        <!-- =========================================================
+             CONCEPT 02: EDITORIAL MYSTICISM / LINE-ART
+             ========================================================= -->
+        <section id="concept-2" class="concept-section">
+            <div class="concept-header">
+                <div>
+                    <div class="concept-index">Concept 02 / 03</div>
+                    <h2 class="concept-title">Thiên Bàn Tam Tinh</h2>
+                    <div class="concept-subtitle">Editorial Mysticism · Fine-Line Engraving</div>
+                </div>
+                <div class="concept-rationale">
+                    <p>
+                        Lấy cảm hứng từ nghệ thuật khắc đồng thiên văn học thế kỷ 17 và cấu trúc <strong>trải bài 3 lá</strong> đặc trưng của Tarot Talk. Vòng kinh tuyến khắc vạch chia độ bao bọc lấy 3 lá bài xếp lớp đối xứng, chính giữa là vầng trăng khuyết và đường sóng đối thoại tinh tế.
+                    </p>
+                    <div class="pillars">
+                        <span class="pillar-tag">Thiên bàn Astrolabe</span>
+                        <span class="pillar-tag">Trải bài 3 lá (Past·Present·Future)</span>
+                        <span class="pillar-tag">Nét khắc đồng thanh mảnh</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contexts-grid">
+                <!-- Dark Mode -->
+                <div class="context-panel context-dark">
+                    <div class="panel-label">
+                        <span>02A · Mystic Dark</span>
+                        <span>#07060D</span>
+                    </div>
+                    <div class="panel-stage">
+                        <svg id="c2-full" class="stage-full" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="translate(6, 4) scale(0.72)">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                            </g>
+                            <text x="90" y="38" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="24" font-style="italic" font-weight="500" letter-spacing="1.5">Tarot</text>
+                            <text x="163" y="38" fill="currentColor" font-family="'Outfit', sans-serif" font-size="21" font-weight="500" letter-spacing="4">TALK</text>
+                            <text x="91" y="55" fill="currentColor" font-family="'Lora', Georgia, serif" font-size="9.5" letter-spacing="2.2" opacity="0.68">THREE-CARD AI ORACLE</text>
+                        </svg>
+                        <div class="stage-divider"></div>
+                        <div class="stage-icon-row">
+                            <svg id="c2-icon" class="stage-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                            </svg>
+                            <svg class="stage-icon-gold" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Light Mode -->
+                <div class="context-panel context-light">
+                    <div class="panel-label">
+                        <span>02B · Celestial Ivory</span>
+                        <span>#F8F6F0</span>
+                    </div>
+                    <div class="panel-stage">
+                        <svg class="stage-full" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="translate(6, 4) scale(0.72)">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                            </g>
+                            <text x="90" y="38" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="24" font-style="italic" font-weight="500" letter-spacing="1.5">Tarot</text>
+                            <text x="163" y="38" fill="currentColor" font-family="'Outfit', sans-serif" font-size="21" font-weight="500" letter-spacing="4">TALK</text>
+                            <text x="91" y="55" fill="currentColor" font-family="'Lora', Georgia, serif" font-size="9.5" letter-spacing="2.2" opacity="0.68">THREE-CARD AI ORACLE</text>
+                        </svg>
+                        <div class="stage-divider"></div>
+                        <div class="stage-icon-row">
+                            <svg class="stage-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                            </svg>
+                            <svg class="stage-icon" style="color: #9e7632;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UI Mockup -->
+                <div class="context-panel context-mockup">
+                    <div class="panel-label">
+                        <span>02C · Chatbot UI Mockup</span>
+                        <span>Header + Avatar</span>
+                    </div>
+                    <div class="chat-mockup-wrap">
+                        <div class="mock-header">
+                            <svg class="mock-header-logo" viewBox="0 0 320 80" fill="none">
+                                <g transform="translate(6, 4) scale(0.72)">
+                                    <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                    <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                    <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                    <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                    <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                                </g>
+                                <text x="90" y="38" fill="currentColor" font-family="'Playfair Display', serif" font-size="24" font-style="italic" font-weight="500" letter-spacing="1.5">Tarot</text>
+                                <text x="163" y="38" fill="currentColor" font-family="'Outfit', sans-serif" font-size="21" font-weight="500" letter-spacing="4">TALK</text>
+                                <text x="91" y="55" fill="currentColor" font-family="'Lora', serif" font-size="9.5" letter-spacing="2.2" opacity="0.65">THREE-CARD AI ORACLE</text>
+                            </svg>
+                            <div class="mock-nav-pills">
+                                <span class="mock-token-pill">Daily Card</span>
+                            </div>
+                        </div>
+                        <div class="mock-chat-body">
+                            <div class="mock-user-msg">Mình có nên nhận lời mời hợp tác mới này không?</div>
+                            <div class="mock-bot-row">
+                                <div class="mock-bot-avatar">
+                                    <svg viewBox="0 0 100 100" fill="none">
+                                        <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3.2"/>
+                                        <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/>
+                                        <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.4"/>
+                                        <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                        <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                        <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                        <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="mock-bot-msg">
+                                    Nhịp điệu 3 lá bài mở ra sự cân bằng giữa lý trí và trực giác. Hãy chú ý chi tiết hợp đồng ở lá thứ 2.
+                                    <div class="mock-cards-mini">
+                                        <span class="mock-card-chip">The Moon</span>
+                                        <span class="mock-card-chip">Justice</span>
+                                        <span class="mock-card-chip">Three of Pentacles</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scalability & Copy Bar -->
+            <div class="inspection-bar">
+                <div class="scale-matrix">
+                    <div class="sub-heading">Scalability Matrix &amp; Favicon 16px Legibility Test</div>
+                    <div class="scale-row">
+                        <div class="scale-item">
+                            <div class="scale-box dark-swatch">
+                                <svg width="16" height="16" viewBox="0 0 100 100" fill="none">
+                                    <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                    <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                    <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                    <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                    <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">16px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box dark-swatch">
+                                <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
+                                    <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                    <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                    <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                    <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                    <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">32px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box light-swatch">
+                                <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+                                    <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                    <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                    <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                    <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                    <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">64px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box light-swatch">
+                                <svg width="128" height="128" viewBox="0 0 100 100" fill="none">
+                                    <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                    <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                    <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                    <path d="M 30 30 H 38 M 30 30 V 70 H 38" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 62 30 H 70 V 70 H 62" stroke="currentColor" stroke-width="2.5" opacity="0.65"/>
+                                    <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                                    <circle cx="50" cy="59" r="2.6" fill="currentColor"/>
+                                    <path d="M 43 68 H 57" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">128px</span>
+                        </div>
+                        <div class="favicon-sim">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <circle cx="50" cy="50" r="39" stroke="currentColor" stroke-width="3"/>
+                                <path d="M 50 5 V 15 M 50 85 V 95 M 5 50 H 15 M 85 50 H 95" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                                <path d="M 38 22 H 62 V 78 H 38 Z" stroke="currentColor" stroke-width="3.2"/>
+                                <path d="M 54 34 A 8 8 0 1 0 54 48 A 6 6 0 1 1 54 34 Z" fill="currentColor"/>
+                            </svg>
+                            <span>Tarot Talk — Tab</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="export-panel">
+                    <div>
+                        <div class="sub-heading">Clean Vector Source (SVG)</div>
+                        <div class="btn-group">
+                            <button class="btn-copy" onclick="copySvg('c2-icon', this)">Copy Icon SVG (100×100)</button>
+                            <button class="btn-copy secondary" onclick="copySvg('c2-full', this)">Copy Full Logo (320×80)</button>
+                        </div>
+                    </div>
+                    <button class="code-toggle" onclick="toggleDrawer('drawer-c2', 'c2-icon')">Xem / Ẩn mã nguồn SVG</button>
+                </div>
+            </div>
+            <pre id="drawer-c2" class="svg-drawer"></pre>
+        </section>
+
+        <!-- =========================================================
+             CONCEPT 03: TYPOGRAPHIC WORDMARK
+             ========================================================= -->
+        <section id="concept-3" class="concept-section" style="border-bottom: none;">
+            <div class="concept-header">
+                <div>
+                    <div class="concept-index">Concept 03 / 03</div>
+                    <h2 class="concept-title">The Oracle's Ligature</h2>
+                    <div class="concept-subtitle">Custom Typography · Bespoke Wordmark</div>
+                </div>
+                <div class="concept-rationale">
+                    <p>
+                        Nghệ thuật sắp chữ mang tính biên tập cao cấp, tập trung toàn bộ điểm nhấn vào chữ <strong>O</strong> trong <em>TAROT</em> — được điêu khắc thành một <strong>khung cửa lá bài Tarot</strong> chứa ngôi sao 4 cánh ở tâm và nét đuôi đối thoại tinh xảo. Biểu tượng độc lập (<code>100×100</code>) là chữ lồng <strong>T·O</strong> trích xuất trực tiếp từ nét cách điệu của Wordmark.
+                    </p>
+                    <div class="pillars">
+                        <span class="pillar-tag">Custom Serif Wordmark</span>
+                        <span class="pillar-tag">Ký tự 'O' Cửa Sổ Arcana</span>
+                        <span class="pillar-tag">Nhận diện Tạp chí Cao cấp</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contexts-grid">
+                <!-- Dark Mode -->
+                <div class="context-panel context-dark">
+                    <div class="panel-label">
+                        <span>03A · Mystic Dark</span>
+                        <span>#07060D</span>
+                    </div>
+                    <div class="panel-stage">
+                        <svg id="c3-full" class="stage-full" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="16" y="45" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="31" font-weight="600" letter-spacing="4">TAR</text>
+                            <!-- Bespoke 'O' Tarot Portal Glyph -->
+                            <g transform="translate(103, 18)">
+                                <path d="M 3 0 H 23 V 27 H 10 L 3 33 V 0 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/>
+                                <path d="M 13 6 Q 13 13.5 20 13.5 Q 13 13.5 13 21 Q 13 13.5 6 13.5 Q 13 13.5 13 6 Z" fill="currentColor"/>
+                            </g>
+                            <text x="135" y="45" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="31" font-weight="600" letter-spacing="4">T</text>
+                            <line x1="168" y1="20" x2="168" y2="47" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+                            <text x="180" y="45" fill="currentColor" font-family="'Outfit', sans-serif" font-size="27" font-weight="300" letter-spacing="5">TALK</text>
+                            <text x="17" y="64" fill="currentColor" font-family="'Inter', sans-serif" font-size="8.5" letter-spacing="4.2" opacity="0.58">INTUITIVE DIALOGUE · EST. MMXXVI</text>
+                        </svg>
+                        <div class="stage-divider"></div>
+                        <div class="stage-icon-row">
+                            <svg id="c3-icon" class="stage-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Bespoke 'T' Monogram cradling the 'O' Portal -->
+                                <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                <path d="M 35 35 H 65 V 69 H 46 L 35 77 V 35 Z" fill="#07060d" fill-opacity="0.01"/>
+                                <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                            </svg>
+                            <svg class="stage-icon-gold" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Light Mode -->
+                <div class="context-panel context-light">
+                    <div class="panel-label">
+                        <span>03B · Celestial Ivory</span>
+                        <span>#F8F6F0</span>
+                    </div>
+                    <div class="panel-stage">
+                        <svg class="stage-full" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="16" y="45" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="31" font-weight="600" letter-spacing="4">TAR</text>
+                            <g transform="translate(103, 18)">
+                                <path d="M 3 0 H 23 V 27 H 10 L 3 33 V 0 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/>
+                                <path d="M 13 6 Q 13 13.5 20 13.5 Q 13 13.5 13 21 Q 13 13.5 6 13.5 Q 13 13.5 13 6 Z" fill="currentColor"/>
+                            </g>
+                            <text x="135" y="45" fill="currentColor" font-family="'Playfair Display', Georgia, serif" font-size="31" font-weight="600" letter-spacing="4">T</text>
+                            <line x1="168" y1="20" x2="168" y2="47" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+                            <text x="180" y="45" fill="currentColor" font-family="'Outfit', sans-serif" font-size="27" font-weight="300" letter-spacing="5">TALK</text>
+                            <text x="17" y="64" fill="currentColor" font-family="'Inter', sans-serif" font-size="8.5" letter-spacing="4.2" opacity="0.58">INTUITIVE DIALOGUE · EST. MMXXVI</text>
+                        </svg>
+                        <div class="stage-divider"></div>
+                        <div class="stage-icon-row">
+                            <svg class="stage-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                            </svg>
+                            <svg class="stage-icon" style="color: #9e7632;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UI Mockup -->
+                <div class="context-panel context-mockup">
+                    <div class="panel-label">
+                        <span>03C · Chatbot UI Mockup</span>
+                        <span>Header + Avatar</span>
+                    </div>
+                    <div class="chat-mockup-wrap">
+                        <div class="mock-header">
+                            <svg class="mock-header-logo" viewBox="0 0 320 80" fill="none">
+                                <text x="16" y="45" fill="currentColor" font-family="'Playfair Display', serif" font-size="31" font-weight="600" letter-spacing="4">TAR</text>
+                                <g transform="translate(103, 18)">
+                                    <path d="M 3 0 H 23 V 27 H 10 L 3 33 V 0 Z" stroke="currentColor" stroke-width="2.6"/>
+                                    <path d="M 13 6 Q 13 13.5 20 13.5 Q 13 13.5 13 21 Q 13 13.5 6 13.5 Q 13 13.5 13 6 Z" fill="currentColor"/>
+                                </g>
+                                <text x="135" y="45" fill="currentColor" font-family="'Playfair Display', serif" font-size="31" font-weight="600" letter-spacing="4">T</text>
+                                <line x1="168" y1="20" x2="168" y2="47" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+                                <text x="180" y="45" fill="currentColor" font-family="'Outfit', sans-serif" font-size="27" font-weight="300" letter-spacing="5">TALK</text>
+                            </svg>
+                            <div class="mock-nav-pills">
+                                <span class="mock-token-pill">Pro Reading</span>
+                            </div>
+                        </div>
+                        <div class="mock-chat-body">
+                            <div class="mock-user-msg">Thông điệp chữa lành dành cho mình hôm nay là gì?</div>
+                            <div class="mock-bot-row">
+                                <div class="mock-bot-avatar">
+                                    <svg viewBox="0 0 100 100" fill="none">
+                                        <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                        <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                        <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="mock-bot-msg">
+                                    <strong>The Star</strong> xuất hiện ở vị trí trung tâm: hãy cho phép bản thân được nghỉ ngơi và tin vào tiến trình tự nhiên.
+                                    <div class="mock-cards-mini">
+                                        <span class="mock-card-chip">XVII. The Star</span>
+                                        <span class="mock-card-chip">Temperance</span>
+                                        <span class="mock-card-chip">Six of Swords</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scalability & Copy Bar -->
+            <div class="inspection-bar">
+                <div class="scale-matrix">
+                    <div class="sub-heading">Scalability Matrix &amp; Favicon 16px Legibility Test</div>
+                    <div class="scale-row">
+                        <div class="scale-item">
+                            <div class="scale-box dark-swatch">
+                                <svg width="16" height="16" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                    <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                    <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">16px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box dark-swatch">
+                                <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                    <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                    <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">32px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box light-swatch">
+                                <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                    <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                    <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">64px</span>
+                        </div>
+                        <div class="scale-item">
+                            <div class="scale-box light-swatch">
+                                <svg width="128" height="128" viewBox="0 0 100 100" fill="none">
+                                    <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                    <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                    <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span class="scale-label">128px</span>
+                        </div>
+                        <div class="favicon-sim">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <path d="M 16 18 H 84 V 29 H 74 V 24 H 55 V 78 L 63 83 H 37 L 45 78 V 24 H 26 V 29 H 16 V 18 Z" fill="currentColor"/>
+                                <rect x="33" y="34" width="34" height="36" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                                <path d="M 50 40 Q 50 52 62 52 Q 50 52 50 64 Q 50 52 38 52 Q 50 52 50 40 Z" fill="currentColor"/>
+                            </svg>
+                            <span>Tarot Talk — Tab</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="export-panel">
+                    <div>
+                        <div class="sub-heading">Clean Vector Source (SVG)</div>
+                        <div class="btn-group">
+                            <button class="btn-copy" onclick="copySvg('c3-icon', this)">Copy Icon SVG (100×100)</button>
+                            <button class="btn-copy secondary" onclick="copySvg('c3-full', this)">Copy Full Logo (320×80)</button>
+                        </div>
+                    </div>
+                    <button class="code-toggle" onclick="toggleDrawer('drawer-c3', 'c3-icon')">Xem / Ẩn mã nguồn SVG</button>
+                </div>
+            </div>
+            <pre id="drawer-c3" class="svg-drawer"></pre>
+        </section>
+
+        <footer>
+            <span>TAROT TALK — Brand Identity &amp; Vector System</span>
+            <span>Prepared for Web, Favicon &amp; React Native Expo</span>
+        </footer>
+
+    </main>
+
+    <script>
+        function getCleanSvgString(svgId) {
+            const el = document.getElementById(svgId);
+            if (!el) return '';
+            const clone = el.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.removeAttribute('class');
+            clone.removeAttribute('style');
+            if (!clone.getAttribute('xmlns')) {
+                clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            }
+            return clone.outerHTML
+                .replace(/>\s+</g, '>\n  <')
+                .replace(/\n  <\/svg>/, '\n</svg>');
+        }
+
+        function copySvg(svgId, btn) {
+            const code = getCleanSvgString(svgId);
+            const originalText = btn.textContent;
+            const markCopied = () => {
+                btn.classList.add('copied');
+                btn.textContent = 'Copied SVG ✓';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.textContent = originalText;
+                }, 1800);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(code).then(markCopied).catch(() => fallbackCopy(code, markCopied));
+            } else {
+                fallbackCopy(code, markCopied);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                onDone();
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        function toggleDrawer(drawerId, svgId) {
+            const drawer = document.getElementById(drawerId);
+            if (!drawer) return;
+            if (!drawer.textContent.trim()) {
+                drawer.textContent = getCleanSvgString(svgId);
+            }
+            drawer.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
