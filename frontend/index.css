@@ -1,0 +1,623 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Giữ nguyên cơ chế bật/tắt class .dark trên <html> từ localStorage('tarot_theme') */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Lora', 'Playfair Display', Georgia, serif;
+    --font-title: 'Outfit', 'Inter', sans-serif;
+
+    --color-celestial-bg: #f8f6f0;
+    --color-celestial-card: #ffffff;
+    --color-celestial-border: #e8dcc6;
+    --color-celestial-text: #1e1435;
+    --color-celestial-subtext: #5e5374;
+}
+
+@layer base {
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', sans-serif;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        overflow-x: hidden;
+        overscroll-behavior-y: contain;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    a,
+    [role="button"] {
+        touch-action: manipulation;
+    }
+}
+
+.scrollbar-none,
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+/* Safe Area insets for Notch / Dynamic Island / Mobile Navigation Bar */
+.safe-top {
+    padding-top: max(env(safe-area-inset-top), 1rem);
+}
+.safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+.safe-left {
+    padding-left: max(env(safe-area-inset-left), 0.75rem);
+}
+.safe-right {
+    padding-right: max(env(safe-area-inset-right), 0.75rem);
+}
+
+html.dark body {
+    background-color: #0a0a0f;
+    color: #e2e8f0;
+}
+
+html.light body {
+    background-color: #f8f6f0;
+    color: #1e1435;
+}
+
+/* Prevent Android WebView GPU tile memory exhaustion (exit code 134) */
+html.is-native-android [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Fixed Ambient Mesh / Aurora Gradient Background (GPU-friendly, zero scroll-time blur) */
+.ambient-mesh-bg {
+    background-color: #f8f6f0;
+    background-image:
+        radial-gradient(circle at 18% 18%, rgba(221, 214, 254, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 82% 20%, rgba(254, 243, 199, 0.55) 0%, transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(224, 242, 254, 0.40) 0%, transparent 54%);
+}
+
+html.dark .ambient-mesh-bg {
+    background-color: #07060d;
+    background-image:
+        radial-gradient(circle at 18% 18%, rgba(88, 28, 135, 0.34) 0%, transparent 50%),
+        radial-gradient(circle at 82% 22%, rgba(15, 52, 67, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(180, 83, 9, 0.16) 0%, transparent 54%);
+}
+
+.font-title {
+    font-family: 'Outfit', sans-serif;
+}
+
+.font-serif {
+    font-family: 'Lora', 'Playfair Display', serif !important;
+}
+
+/* Custom scrollbar (Desktop) & Clean hidden/slim scrollbar (Mobile Web/WebView) */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+    background: #0d0d16;
+}
+
+html.light ::-webkit-scrollbar-track {
+    background: #efe9dc;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #7c3aed;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #6d28d9;
+}
+
+@media (max-width: 768px) {
+    * {
+        scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+        width: 0px;
+        height: 0px;
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-spin-slow,
+    .animate-spin-vortex,
+    .animate-spin-vortex-reverse,
+    .animate-orbit-float,
+    .animate-core-breathe,
+    .animate-ground-rune,
+    .animate-star-pulse,
+    .animate-celestial-wheel,
+    .animate-star-twinkle {
+        animation: none !important;
+    }
+}
+
+/* Animations */
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-fade-in {
+    animation: fade-in 0.5s ease-out forwards;
+}
+
+.animate-slide-up {
+    animation: slide-up 0.5s ease-out forwards;
+}
+
+/* Cinematic 3D & Mystic Animations */
+@keyframes spin-slow {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes spin-vortex {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes spin-vortex-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+.animate-spin-slow {
+    animation: spin-slow 18s linear infinite;
+}
+
+.animate-spin-vortex {
+    animation: spin-vortex 4s linear infinite;
+}
+
+.animate-spin-vortex-reverse {
+    animation: spin-vortex-reverse 6s linear infinite;
+}
+
+/* ==========================================================================
+   3D CELESTIAL FLOATING ORBIT & MYSTIC 78-CARD VORTEX (v2.8.0)
+   ========================================================================== */
+.perspective-1000 {
+    perspective: 1000px;
+    -webkit-perspective: 1000px;
+}
+
+.perspective-1200 {
+    perspective: 1200px;
+    -webkit-perspective: 1200px;
+}
+
+.perspective-1400 {
+    perspective: 1400px;
+    -webkit-perspective: 1400px;
+}
+
+.preserve-3d {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+}
+
+.backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.backface-visible {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+}
+
+/* 3D Orbit Stage & Container */
+.tarot-orbit-stage {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* 3D Orbit Card Levitation & Interactivity */
+.tarot-orbit-card {
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.tarot-orbit-card-inner {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.tarot-orbit-card:hover .tarot-orbit-card-inner {
+    transform: translate3d(0, -24px, 40px) scale(1.15) !important;
+    border-color: rgba(245, 158, 11, 0.9) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.9),
+                0 0 30px rgba(168, 85, 247, 0.8),
+                0 0 50px rgba(245, 158, 11, 0.5) !important;
+}
+
+.tarot-orbit-card:hover .tarot-orbit-aura {
+    opacity: 1 !important;
+}
+
+/* Card drawing ascension effect into top slot */
+@keyframes celestialCardAscend {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+        filter: brightness(1);
+    }
+    45% {
+        transform: translate3d(0, -90px, 90px) scale(1.3);
+        opacity: 0.95;
+        filter: brightness(1.7) drop-shadow(0 0 35px rgba(245, 158, 11, 0.95));
+    }
+    100% {
+        transform: translate3d(0, -220px, 160px) scale(0.4);
+        opacity: 0;
+        filter: brightness(2.2) drop-shadow(0 0 65px rgba(168, 85, 247, 1));
+    }
+}
+
+.animate-orbit-ascend {
+    animation: celestialCardAscend 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    pointer-events: none !important;
+}
+
+/* Celestial undulating wave animation */
+@keyframes celestialCardFloatWave {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotateZ(0deg);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) rotateZ(1deg);
+    }
+}
+
+.animate-orbit-float {
+    animation: celestialCardFloatWave 3.8s ease-in-out infinite;
+}
+
+/* Central Celestial Core Pulse */
+@keyframes celestialCoreBreathe {
+    0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.35;
+        filter: blur(25px);
+    }
+    50% {
+        transform: scale(1.18);
+        opacity: 0.75;
+        filter: blur(40px);
+    }
+}
+
+.animate-core-breathe {
+    animation: celestialCoreBreathe 4.5s ease-in-out infinite;
+}
+
+/* Ground Rune Floor Rotation */
+@keyframes groundRuneSpin {
+    from {
+        transform: rotateX(82deg) rotateZ(0deg);
+    }
+    to {
+        transform: rotateX(82deg) rotateZ(360deg);
+    }
+}
+
+.animate-ground-rune {
+    animation: groundRuneSpin 45s linear infinite;
+}
+
+/* Orbit Compass Star Pulse */
+@keyframes orbitStarPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(1) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.1) rotate(180deg);
+    }
+}
+
+.animate-star-pulse {
+    animation: orbitStarPulse 12s linear infinite;
+}
+
+/* ==========================================================================
+   CELESTIAL RAINBOW ARC SPREAD & 3D FLIP EXTRACTION (v3.0.0)
+   ========================================================================== */
+.tarot-arc-card {
+    will-change: transform, box-shadow, z-index;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.12s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out;
+}
+
+/* Prismatic Light Sheen */
+.card-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 215, 0, 0.3) 45%,
+        rgba(236, 72, 153, 0.35) 50%,
+        rgba(168, 85, 247, 0.3) 55%,
+        transparent 80%
+    );
+    transform: translateX(-100%);
+    transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.tarot-arc-card:hover .card-sheen {
+    transform: translateX(100%);
+}
+
+/* Shockwave Ripple Pulse */
+@keyframes shockwavePulse {
+    0% {
+        transform: scale(0.8);
+        opacity: 1;
+        border: 2px solid rgba(251, 191, 36, 1);
+        box-shadow: 0 0 15px rgba(251, 191, 36, 0.95), 0 0 25px rgba(168, 85, 247, 0.75);
+    }
+    100% {
+        transform: scale(2.4);
+        opacity: 0;
+        border: 1px solid rgba(168, 85, 247, 0);
+        box-shadow: 0 0 45px rgba(168, 85, 247, 0);
+    }
+}
+
+.animate-shockwave-pulse {
+    animation: shockwavePulse 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 3D Flip & Parabolic Extraction Flight (v3.0.0) */
+@keyframes celestialArcExtraction {
+    0% {
+        transform: translate3d(calc(-50% + var(--start-x, 0px)), var(--start-y, 0px), 0) scale(1) rotateZ(var(--start-rot, 0deg));
+        opacity: 1;
+        filter: brightness(1);
+    }
+    28% {
+        transform: translate3d(calc(-50% + var(--start-x, 0px)), calc(var(--start-y, 0px) - 55px), 75px) scale(1.35) rotateY(180deg) rotateZ(12deg);
+        opacity: 1;
+        filter: brightness(1.8) drop-shadow(0 0 35px rgba(251, 191, 36, 0.95));
+    }
+    65% {
+        transform: translate3d(calc(-50% + var(--start-x, 0px) * 0.4), calc(var(--start-y, 0px) - 160px), 135px) scale(1.12) rotateY(360deg) rotateZ(-6deg);
+        opacity: 0.94;
+        filter: brightness(2.2) drop-shadow(0 0 55px rgba(168, 85, 247, 1));
+    }
+    100% {
+        transform: translate3d(-50%, -320px, 190px) scale(0.35) rotateY(360deg) rotateZ(0deg);
+        opacity: 0;
+        filter: brightness(2.8) drop-shadow(0 0 75px rgba(251, 191, 36, 1));
+    }
+}
+
+.animate-arc-flip-extract {
+    animation: celestialArcExtraction 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    pointer-events: none !important;
+    z-index: 100 !important;
+}
+
+/* Backward compatibility aliases */
+.animate-cosmic-arc,
+.animate-matrix-ascend {
+    animation: celestialArcExtraction 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    pointer-events: none !important;
+}
+
+/* Slot Landing Pulse */
+@keyframes slotLandingPulse {
+    0% {
+        transform: scale(0.92);
+        box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.8), 0 0 0 0 rgba(168, 85, 247, 0.6);
+    }
+    50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 35px 10px rgba(234, 179, 8, 0.9), 0 0 60px 20px rgba(168, 85, 247, 0.7);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
+    }
+}
+
+.tarot-slot-arrive {
+    animation: slotLandingPulse 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Sacred Celestial Wheel Slow Rotation (180s) */
+@keyframes celestialWheelRotate {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+.animate-celestial-wheel {
+    animation: celestialWheelRotate 180s linear infinite;
+}
+
+/* Twinkling Stars */
+@keyframes starTwinkle {
+    0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.4);
+        filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.9));
+    }
+}
+
+.animate-star-twinkle {
+    animation: starTwinkle infinite ease-in-out;
+}
+
+/* Landing Demo GPU Choreography (only transform & opacity) */
+@keyframes landingFloatSlow {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-11deg);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) rotate(-9deg);
+    }
+}
+
+@keyframes landingFloatSlowRight {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(11deg);
+    }
+    50% {
+        transform: translate3d(0, -12px, 0) rotate(13deg);
+    }
+}
+
+@keyframes landingFloatCenter {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -8px, 0);
+    }
+}
+
+@keyframes landingOrbitalSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes landingPanelPop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes landingShimmerSweep {
+    0% {
+        transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+        transform: translateX(220%) skewX(-18deg);
+    }
+}
+
+.landing-float-left {
+    animation: landingFloatSlow 6.5s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-float-right {
+    animation: landingFloatSlowRight 7.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-float-center {
+    animation: landingFloatCenter 5.8s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-orbit-spin {
+    animation: landingOrbitalSpin 52s linear infinite;
+    will-change: transform;
+}
+
+@keyframes landingAuroraDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(28px, -22px, 0) scale(1.07);
+    }
+}
+
+.landing-aurora-drift {
+    animation: landingAuroraDrift 24s ease-in-out infinite;
+    will-change: transform;
+}
+
+.landing-aurora-drift-reverse {
+    animation: landingAuroraDrift 30s ease-in-out infinite reverse;
+    will-change: transform;
+}
+
+.landing-panel-pop {
+    animation: landingPanelPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.landing-btn-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    animation: landingShimmerSweep 3.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.landing-reveal {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-float-left,
+    .landing-float-right,
+    .landing-float-center,
+    .landing-orbit-spin,
+    .landing-aurora-drift,
+    .landing-aurora-drift-reverse,
+    .landing-btn-shimmer::after,
+    .landing-panel-pop {
+        animation: none !important;
+    }
+    .landing-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

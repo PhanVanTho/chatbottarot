@@ -1,0 +1,273 @@
+/* Cosmos 3D Spatial Stage — Dual-Theme Tokens (Mystic Dark & Celestial Ivory) */
+.cosmos-root {
+  --cosmos-accent: #d4af5a;
+  --cosmos-accent-ink: #140f05;
+  --cosmos-surface: rgba(16, 18, 28, 0.88);
+  --cosmos-glass: rgba(16, 18, 28, 0.72);
+  --cosmos-glass-strong: rgba(11, 12, 20, 0.94);
+  --cosmos-line: rgba(242, 237, 228, 0.16);
+  --cosmos-line-accent: rgba(212, 175, 90, 0.48);
+  --cosmos-ink: #f2ede4;
+  --cosmos-muted: #a59eb0;
+  --cosmos-input-bg: rgba(8, 9, 15, 0.74);
+  --cosmos-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.light .cosmos-root {
+  --cosmos-accent: #9a5012;
+  --cosmos-accent-ink: #fbf8f2;
+  --cosmos-surface: rgba(251, 248, 242, 0.94);
+  --cosmos-glass: rgba(251, 248, 242, 0.84);
+  --cosmos-glass-strong: rgba(251, 248, 242, 0.96);
+  --cosmos-line: rgba(27, 22, 38, 0.14);
+  --cosmos-line-accent: rgba(154, 80, 18, 0.44);
+  --cosmos-ink: #1b1626;
+  --cosmos-muted: #574f66;
+  --cosmos-input-bg: rgba(246, 241, 231, 0.90);
+}
+
+/* 3D Sphere Stage */
+.cosmos-dome-stage {
+  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.6s var(--cosmos-ease), transform 0.7s var(--cosmos-ease);
+}
+
+.cosmos-dome-stage:active {
+  cursor: grabbing;
+}
+
+.cosmos-dome-stage.is-gathering {
+  opacity: 0;
+  transform: scale(0.32);
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.32, 0, 0.2, 1), transform 0.38s cubic-bezier(0.32, 0, 0.2, 1);
+}
+
+.cosmos-dome-stage.is-redeal-prep {
+  opacity: 0;
+  transform: scale(0.45);
+  transition: none !important;
+  pointer-events: none;
+}
+
+.cosmos-dome-stage.is-collapsed {
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
+}
+
+.cosmos-dome-camera {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 768px) {
+  .cosmos-dome-camera {
+    top: 48%;
+  }
+}
+
+.cosmos-dome-rig {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cosmos-card-wrap {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: auto;
+}
+
+.cosmos-card-wrap.is-picked {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.cosmos-card-btn {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 90, 0.38);
+  background: var(--cosmos-surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  padding: 0;
+  display: block;
+  touch-action: none;
+  transform: translateZ(0px) scale(1);
+  transition: transform 0.25s var(--cosmos-ease), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.cosmos-card-btn:hover,
+.cosmos-card-btn:focus-visible {
+  border-color: var(--cosmos-accent);
+  box-shadow: 0 0 26px rgba(212, 175, 90, 0.65), 0 16px 38px rgba(0, 0, 0, 0.85);
+  transform: translateZ(42px) scale(1.14);
+  outline: none;
+}
+
+/* Central 16-card Physical Shuffle Stack */
+.cosmos-shuffle-stack {
+  position: relative;
+  width: clamp(92px, 16vw, 134px);
+  aspect-ratio: 7 / 12;
+  perspective: 900px;
+}
+
+.cosmos-shuffle-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--cosmos-line-accent);
+  background: var(--cosmos-surface);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  will-change: transform;
+  transition: transform 0.22s var(--cosmos-ease);
+}
+
+.cosmos-shuffle-stack.is-cut .cosmos-shuffle-card.half-a {
+  transform: translate3d(-72px, -12px, 18px) rotateZ(-9deg) !important;
+}
+
+.cosmos-shuffle-stack.is-cut .cosmos-shuffle-card.half-b {
+  transform: translate3d(72px, 12px, -12px) rotateZ(9deg) !important;
+}
+
+.cosmos-shuffle-stack.is-interleave .cosmos-shuffle-card.half-a {
+  transform: translate3d(-12px, -3px, 10px) rotateZ(-2deg) !important;
+}
+
+.cosmos-shuffle-stack.is-interleave .cosmos-shuffle-card.half-b {
+  transform: translate3d(12px, 3px, -4px) rotateZ(2deg) !important;
+}
+
+/* Flying Card Proxy (Dome -> Pedestal) */
+.cosmos-flying-proxy {
+  position: fixed;
+  z-index: 60;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--cosmos-accent);
+  background: var(--cosmos-surface);
+  box-shadow: 0 0 32px rgba(212, 175, 90, 0.55), 0 20px 48px rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+  will-change: transform, left, top, width, height, opacity;
+  transition:
+    left 0.52s var(--cosmos-ease),
+    top 0.52s var(--cosmos-ease),
+    width 0.52s var(--cosmos-ease),
+    height 0.52s var(--cosmos-ease),
+    transform 0.52s var(--cosmos-ease),
+    opacity 0.22s ease;
+}
+
+/* Hero Trio 3D Flip */
+.cosmos-hero-card-btn {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7 / 12;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--cosmos-ease);
+  touch-action: manipulation;
+}
+
+.cosmos-hero-card-btn:not(.is-flipped):hover {
+  transform: translateY(-6px) rotateX(4deg);
+}
+
+.cosmos-hero-card-btn.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.cosmos-hero-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--cosmos-line-accent);
+  background: var(--cosmos-surface);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
+}
+
+.cosmos-hero-face.front {
+  transform: rotateY(180deg);
+}
+
+.cosmos-hero-card-btn.is-active .cosmos-hero-face.front {
+  border-color: var(--cosmos-accent);
+  box-shadow: 0 0 34px rgba(212, 175, 90, 0.45), 0 24px 56px rgba(0, 0, 0, 0.75);
+}
+
+/* Pedestal mini flip */
+.cosmos-pedestal-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.72s var(--cosmos-ease);
+}
+
+.cosmos-pedestal.is-open .cosmos-pedestal-flip {
+  transform: rotateY(180deg);
+}
+
+.cosmos-pedestal-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cosmos-pedestal-face.front {
+  transform: rotateY(180deg);
+}
+
+@keyframes cosmosPedestalLand {
+  0% {
+    transform: scale(1.16);
+    box-shadow: 0 0 28px rgba(212, 175, 90, 0.75);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: none;
+  }
+}
+
+.cosmos-pedestal.just-landed {
+  animation: cosmosPedestalLand 0.48s var(--cosmos-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-dome-stage,
+  .cosmos-card-btn,
+  .cosmos-shuffle-card,
+  .cosmos-flying-proxy,
+  .cosmos-hero-card-btn,
+  .cosmos-pedestal-flip {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+

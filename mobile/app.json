@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Chatbot Tarot",
+    "slug": "chatbot-tarot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.adhightech.chatbottarot"
+    },
+    "android": {
+      "package": "com.adhightech.chatbottarot",
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0a0f",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-sharing",
+      "expo-audio",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Cho phép Tarot Talk lưu ảnh Story 9:16 vào thư viện ảnh của bạn.",
+          "savePhotosPermission": "Cho phép Tarot Talk lưu ảnh Story 9:16 vào thư viện ảnh của bạn.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}
